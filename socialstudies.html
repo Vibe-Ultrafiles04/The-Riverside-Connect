@@ -1,0 +1,2038 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Jamii Map – Kenya Social Studies Game</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        color: #000;
+        font:
+          14px/1.3 Georgia,
+          "Times New Roman",
+          serif;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        user-select: none;
+        touch-action: none;
+        overscroll-behavior: none;
+      }
+      #hud {
+        display: flex;
+        gap: 10px;
+        padding: 5px 10px;
+        border-bottom: 2px solid #000;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      #hud button,
+      #kclose {
+        border: 1px solid #000;
+        background: #fff;
+        padding: 3px 8px;
+        font: inherit;
+      }
+      #chips {
+        display: flex;
+        gap: 12px;
+        padding: 3px 10px;
+        border-bottom: 1px solid #000;
+        font-size: 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      #wrap {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+      }
+      canvas#c {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      #msg {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 6px;
+        pointer-events: none;
+        text-align: center;
+        font-style: italic;
+        font-weight: bold;
+        text-shadow:
+          0 0 3px #fff,
+          0 0 3px #fff,
+          0 0 3px #fff;
+      }
+      #panel {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 6px;
+        background: #fff;
+        border: 2px solid #000;
+        padding: 8px 10px;
+        display: none;
+        max-width: 440px;
+        margin: auto;
+      }
+      .bar {
+        height: 8px;
+        border: 1px solid #000;
+        overflow: hidden;
+        margin: 2px 0 5px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+      }
+      #tabs {
+        display: flex;
+        border-top: 2px solid #000;
+        overflow-x: auto;
+      }
+      #tabs button {
+        flex: 1 0 auto;
+        padding: 8px 10px;
+        border: 0;
+        border-right: 1px solid #000;
+        background: #fff;
+        color: #000;
+        font: inherit;
+        font-weight: bold;
+      }
+      #tabs button.on {
+        background: #000;
+        color: #fff;
+      }
+      #tools {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 6px;
+        border-top: 1px solid #000;
+      }
+      #tools button {
+        flex: 0 0 auto;
+        min-width: 92px;
+        padding: 5px 8px;
+        border: 1px solid #000;
+        background: #fff;
+        color: #000;
+        font: inherit;
+        text-align: center;
+      }
+      #tools button.on {
+        background: #000;
+        color: #fff;
+      }
+      #tools small {
+        display: block;
+        opacity: 0.8;
+        font-size: 11px;
+      }
+      #intro,
+      #key {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.95);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        overflow: auto;
+      }
+      #key {
+        display: none;
+        align-items: flex-start;
+        touch-action: pan-y;
+      }
+      #intro > div,
+      #key > div {
+        background: #fff;
+        padding: 12px;
+        border: 2px solid #000;
+        max-width: 460px;
+        width: 100%;
+      }
+      .kr {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-bottom: 1px solid #000;
+        padding: 2px 0;
+        font-size: 13px;
+      }
+      .kr canvas {
+        flex: 0 0 auto;
+      }
+      #intro button,
+      #panel button {
+        margin-top: 6px;
+        padding: 8px 16px;
+        border: 2px solid #000;
+        background: #000;
+        color: #fff;
+        font: inherit;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">
+      <b>Jamii Map</b><span>KSh <b id="money"></b></span
+      ><span>People <b id="pop"></b></span><span>Happy <b id="hap"></b></span
+      ><span>Food <b id="food"></b></span><span>Day <b id="day"></b></span
+      ><span><button id="kbtn">Key</button> <button id="spd">x1</button></span>
+    </div>
+    <div id="chips"></div>
+    <div id="wrap">
+      <canvas id="c"></canvas>
+      <div id="msg"></div>
+      <div id="panel"></div>
+      <div id="key">
+        <div>
+          <b>KEY – map symbols</b> <button id="kclose">Close</button>
+          <p style="margin: 6px 0">
+            <b>Supply chains:</b> Farm → maize → <i>truck/train</i> → Factory →
+            flour → settlement. Tea → Factory → packs (KSh). Quarry → stone →
+            Yard → <i>needed to construct</i>.
+          </p>
+          <div id="klist"></div>
+        </div>
+      </div>
+      <div id="intro">
+        <div>
+          <h2 style="margin: 0 0 6px">Jamii Map</h2>
+          <p>
+            An endless social studies map of Kenya. <b>Pan</b> to explore, pinch
+            to zoom. Open <b>Key</b> (top) to see every symbol.
+          </p>
+          <p>
+            Nothing exists alone: <b>no farm, no maize</b>.
+            <b>No trucks (Depot), no hauling</b>. <b>No factory, no flour</b>.
+            <b>No mining, no construction</b> (buildings need stone from a
+            Quarry stored in a Construction Yard). Draw
+            <b>roads and railways</b> to link everything; rivers need bridges.
+          </p>
+          <p>
+            Start: grow your village, make flour for people, mine stone, then
+            add services and administration (Chief’s Camp, Post Office, C.C.O).
+          </p>
+          <button id="go">Start</button>
+        </div>
+      </div>
+    </div>
+    <div id="tools"></div>
+    <div id="tabs"></div>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        cv = $("c");
+      let cx = cv.getContext("2d");
+      let cam = { x: 0, y: 0 },
+        cs = 30,
+        VW = 1,
+        VH = 1,
+        E = [],
+        ED = new Map(),
+        ADJ = new Map(),
+        AG = [],
+        CLEAR = new Set(),
+        money = 600000,
+        day = 0,
+        tool = "move",
+        gs = 1,
+        sel = null,
+        nm = 0,
+        eid = 0,
+        foodPct = 1,
+        hapAvg = 0,
+        popTot = 0,
+        msgT = 0,
+        tm = 0,
+        dpr = window.devicePixelRatio || 1;
+      // ---------- procedural infinite world ----------
+      const rnd = (a, b, c) => {
+        let h =
+          Math.imul(a | 0, 374761393) ^
+          Math.imul(b | 0, 668265263) ^
+          Math.imul(c | 0, 1274126177);
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      };
+      const sm = (t) => t * t * (3 - 2 * t);
+      function vn(x, y, o) {
+        const i = Math.floor(x),
+          j = Math.floor(y),
+          fx = sm(x - i),
+          fy = sm(y - j),
+          a = rnd(i, j, o),
+          b = rnd(i + 1, j, o),
+          c = rnd(i, j + 1, o),
+          d = rnd(i + 1, j + 1, o);
+        return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+      }
+      const fbm = (x, y, o) =>
+        vn(x, y, o) * 0.55 +
+        vn(x * 2.1, y * 2.1, o + 1) * 0.3 +
+        vn(x * 4.3, y * 4.3, o + 2) * 0.15;
+      // [lake, gamepark, tree, river1 (signed, 0 = centre line), river2]
+      function raw(x, y) {
+        const w = fbm(x * 0.03, y * 0.03, 3) - 0.27,
+          g = 0.68 - fbm(x * 0.02 + 50, y * 0.02 + 50, 11);
+        return [
+          w,
+          w < 0 ? 1 : g,
+          fbm(x * 0.06, y * 0.06, 21) > 0.52 && rnd(x, y, 4) < 0.5,
+          vn(x * 0.045, y * 0.045, 7) - 0.5,
+          vn(x * 0.035 + 90, y * 0.035 + 90, 17) - 0.5,
+        ];
+      }
+      const FC = new Map();
+      function F(x, y) {
+        const k = x + "," + y;
+        let v = FC.get(k);
+        if (!v) {
+          if (FC.size > 150000) FC.clear();
+          v = raw(x, y);
+          FC.set(k, v);
+        }
+        return v;
+      }
+      const S = (p) => [
+        (p[0] - cam.x) * cs + VW / 2,
+        (p[1] - cam.y) * cs + VH / 2,
+      ];
+      const toW = (ev) => {
+        const r = cv.getBoundingClientRect();
+        return [
+          (ev.clientX - r.left - VW / 2) / cs + cam.x,
+          (ev.clientY - r.top - VH / 2) / cs + cam.y,
+        ];
+      };
+      const blocked = (x, y) => {
+        const f = F(x, y);
+        return (
+          f[0] < 0.05 ||
+          f[1] < 0.02 ||
+          Math.abs(f[3]) < 0.02 ||
+          Math.abs(f[4]) < 0.02
+        );
+      };
+      // ---------- tools ----------
+      const TOOLS = {
+        move: [["move", "Pan / Select", 0]],
+        build: [
+          ["village", "Village", 20000],
+          ["town", "Town", 100000],
+          ["city", "City", 400000],
+        ],
+        serve: [
+          ["school", "School", 60000],
+          ["clinic", "Clinic", 80000],
+          ["market", "Market", 50000],
+        ],
+        prod: [
+          ["farm", "Maize Farm", 30000],
+          ["tea", "Tea Estate", 40000],
+          ["quarry", "Quarry", 90000],
+          ["factory", "Factory", 150000],
+        ],
+        logi: [
+          ["yard", "Constr. Yard", 70000],
+          ["depot", "Truck Depot", 60000],
+          ["station", "Rail Station", 120000],
+        ],
+        admin: [
+          ["chief", "Chief’s Camp", 40000],
+          ["po", "Post Office", 50000],
+          ["cco", "C.C.O", 200000],
+        ],
+        link: [
+          ["road", "Road", 800],
+          ["rail", "Railway", 3000],
+          ["bulldoze", "Demolish", 0],
+        ],
+      };
+      const TAB = {
+        move: "Pan",
+        build: "Settle",
+        serve: "Services",
+        prod: "Industry",
+        logi: "Logistics",
+        admin: "Admin",
+        link: "Links",
+      };
+      const COST = {},
+        LBL = {};
+      Object.values(TOOLS)
+        .flat()
+        .forEach((t) => {
+          COST[t[0]] = t[2];
+          LBL[t[0]] = t[1];
+        });
+      const STONE = {
+        town: 20,
+        city: 60,
+        school: 10,
+        clinic: 12,
+        market: 8,
+        factory: 25,
+        chief: 8,
+        po: 10,
+        cco: 40,
+        station: 15,
+        depot: 6,
+      };
+      const CAP = { village: 80, town: 400, city: 2000 },
+        START = { village: 14, town: 60, city: 240 };
+      const TITLE = {
+        village: "Village Elder",
+        town: "Assistant Chief",
+        city: "Mayor",
+      };
+      const NAMES = [
+        "Mwea",
+        "Kerio",
+        "Naro Moru",
+        "Baraka",
+        "Tana",
+        "Ruiru",
+        "Kiambu",
+        "Thika",
+        "Nyeri",
+        "Embu",
+        "Kitui",
+        "Machakos",
+        "Lamu",
+        "Kisii",
+        "Bomet",
+        "Suguta",
+        "Kericho",
+        "Nanyuki",
+      ];
+      const FACTS = [
+        "Kenya has 47 counties, each led by a Governor.",
+        "A Chief heads a location; the County Commissioner coordinates national government in a county.",
+        "Tea is one of Kenya’s biggest exports.",
+        "A baraza is a public meeting where people raise their concerns.",
+        "Railways move heavy goods more cheaply than lorries over long distances.",
+        "The Post Office connects people through mail and services.",
+      ];
+      const SUP = {
+        farm: { jobs: 20 },
+        tea: { jobs: 25 },
+        factory: { goods: 60, jobs: 40 },
+        quarry: { jobs: 25 },
+        yard: { jobs: 12 },
+        depot: { jobs: 10 },
+        station: { jobs: 12 },
+        school: { edu: 100, jobs: 8 },
+        clinic: { health: 120, jobs: 8 },
+        market: { goods: 25, jobs: 10 },
+        chief: { admin: 400, jobs: 6 },
+        po: { admin: 150, jobs: 8 },
+        cco: { admin: 5000, jobs: 20 },
+      };
+      const INC = {
+        factory: 600,
+        quarry: 500,
+        tea: 300,
+        market: 600,
+        farm: 300,
+      };
+      const TIP = {
+        farm: "Grows maize (8/day). Needs a Depot (trucks) and a road/rail to a Factory.",
+        tea: "Grows tea leaf. Haul it to a Factory to make packs sold for KSh.",
+        quarry: "Mines stone. Haul it to a Construction Yard so you can build.",
+        factory:
+          "Mills maize into flour and tea into packs. Flour is hauled to settlements.",
+        yard: "Stone stockpile. Buildings use this stone when constructed.",
+        depot: "Owns 4 trucks. Trucks only drive on roads.",
+        station: "Owns 2 trains. Trains only run on railways.",
+        school: "Educates nearby people.",
+        clinic: "Gives health care.",
+        market: "Sells goods.",
+        chief: "Local administration.",
+        po: "Mail and services.",
+        cco: "County administration.",
+      };
+      const at = (x, y) => E.find((e) => e.x === x && e.y === y);
+      const msg = (s) => {
+        $("msg").textContent = s;
+        msgT = 5;
+      };
+      function add(t, x, y) {
+        const e = { t, x, y, id: ++eid, st: {}, stat: "" };
+        if (CAP[t]) {
+          e.pop = START[t];
+          e.name = NAMES[nm++ % NAMES.length];
+          e.h = 0.6;
+          e.need = {};
+          e.bar = 0;
+          e.st.flour = 60;
+        }
+        E.push(e);
+        return e;
+      }
+      const fmt = (n) => Math.floor(n).toLocaleString("en-KE");
+      const stoneTot = () =>
+        E.reduce((a, e) => a + (e.t === "yard" ? e.st.stone || 0 : 0), 0);
+      function useStone(n) {
+        E.forEach((e) => {
+          if (e.t === "yard" && n > 0) {
+            const k = Math.min(n, e.st.stone || 0);
+            e.st.stone = (e.st.stone || 0) - k;
+            n -= k;
+          }
+        });
+      }
+      // ---------- roads & rails ----------
+      const hp = (n) => [n[0] / 2 + 0.25, n[1] / 2 + 0.25],
+        ekey = (a, b) => {
+          const s = a + "",
+            t = b + "";
+          return s < t ? s + "|" + t : t + "|" + s;
+        };
+      function addEdge(a, b) {
+        const pa = hp(a),
+          pb = hp(b),
+          mid = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2],
+          ra = raw(pa[0], pa[1]),
+          rb = raw(pb[0], pb[1]);
+        if ((ra[1] < 0 && ra[0] > 0) || (rb[1] < 0 && rb[0] > 0)) {
+          msg("Game park – no roads inside");
+          return;
+        }
+        if (at(Math.floor(pb[0]), Math.floor(pb[1]))) return;
+        const k = ekey(a, b),
+          old = ED.get(k);
+        if (old && (old.t === tool || old.t === "rail")) return;
+        const br =
+            raw(mid[0], mid[1])[0] < 0 ||
+            ra[3] * rb[3] < 0 ||
+            ra[4] * rb[4] < 0,
+          c =
+            (tool === "road" ? 800 : 3000) +
+            (br ? (tool === "road" ? 4000 : 10000) : 0);
+        if (money < c) {
+          msg("Not enough KSh");
+          return;
+        }
+        money -= c;
+        ED.set(k, { a, b, t: tool, br });
+        const ka = a + "",
+          kb = b + "";
+        (ADJ.get(ka) || ADJ.set(ka, new Map()).get(ka)).set(kb, tool);
+        (ADJ.get(kb) || ADJ.set(kb, new Map()).get(kb)).set(ka, tool);
+      }
+      function bull(n) {
+        const k = n + "";
+        ED.forEach((e, key) => {
+          if (e.a + "" === k || e.b + "" === k) {
+            ED.delete(key);
+            const s = ADJ.get(e.a + "");
+            if (s) s.delete(e.b + "");
+            const t = ADJ.get(e.b + "");
+            if (t) t.delete(e.a + "");
+          }
+        });
+        const p = hp(n),
+          en = at(Math.floor(p[0]), Math.floor(p[1]));
+        if (en) {
+          E.splice(E.indexOf(en), 1);
+          money += Math.floor((COST[en.t] || 0) / 2);
+          if (sel === en) sel = null;
+        }
+      }
+      function lineHalf(a, b) {
+        let [x0, y0] = a,
+          [x1, y1] = b,
+          dx = Math.abs(x1 - x0),
+          dy = -Math.abs(y1 - y0),
+          sx = x0 < x1 ? 1 : -1,
+          sy = y0 < y1 ? 1 : -1,
+          er = dx + dy,
+          p = [x0, y0];
+        for (;;) {
+          if (tool === "bulldoze") bull([x0, y0]);
+          else if (p[0] !== x0 || p[1] !== y0) addEdge(p, [x0, y0]);
+          p = [x0, y0];
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * er;
+          if (e2 >= dy) {
+            er += dy;
+            x0 += sx;
+          }
+          if (e2 <= dx) {
+            er += dx;
+            y0 += sy;
+          }
+        }
+      }
+      function place(x, y) {
+        if (blocked(x, y)) {
+          msg("Cannot build on water, a river or the game park");
+          return;
+        }
+        const old = at(x, y);
+        let need = STONE[tool] || 0,
+          c = COST[tool],
+          upg = false;
+        if (CAP[tool] && old && CAP[old.t] && CAP[tool] > CAP[old.t]) {
+          upg = true;
+          need = Math.max(0, need - (STONE[old.t] || 0));
+          c -= COST[old.t];
+        } else if (old) {
+          msg("Occupied");
+          return;
+        }
+        const tot = stoneTot();
+        if (tot < need) {
+          msg(
+            "Missing stone: need " +
+              need +
+              ", yards hold " +
+              Math.floor(tot) +
+              ". Quarry → truck/train → Construction Yard",
+          );
+          return;
+        }
+        if (money < c) {
+          msg("Need KSh " + fmt(c));
+          return;
+        }
+        money -= c;
+        useStone(need);
+        if (upg) {
+          old.t = tool;
+          msg(old.name + " upgraded!");
+          hud();
+          return;
+        }
+        CLEAR.add(x + "," + y);
+        const e = add(tool, x, y);
+        if (e.pop) sel = e;
+        hud();
+      }
+      // ---------- input ----------
+      const Pt = new Map();
+      let pinch = null,
+        drag = null,
+        drawing = false,
+        last = null;
+      const hc = (w) => [Math.floor(w[0] * 2), Math.floor(w[1] * 2)];
+      const isLine = (t) => t === "road" || t === "rail" || t === "bulldoze";
+      cv.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        cv.setPointerCapture(ev.pointerId);
+        Pt.set(ev.pointerId, [ev.clientX, ev.clientY]);
+        if (Pt.size === 2) {
+          const a = [...Pt.values()];
+          pinch = {
+            d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]),
+            cs: cs,
+            m: [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2],
+          };
+          drawing = false;
+          drag = null;
+          return;
+        }
+        const w = toW(ev);
+        if (tool === "move") drag = { x: ev.clientX, y: ev.clientY, mv: 0 };
+        else if (isLine(tool)) {
+          drawing = true;
+          last = hc(w);
+          lineHalf(last, last);
+        } else {
+          place(Math.floor(w[0]), Math.floor(w[1]));
+        }
+      });
+      cv.addEventListener("pointermove", (ev) => {
+        if (!Pt.has(ev.pointerId)) return;
+        Pt.set(ev.pointerId, [ev.clientX, ev.clientY]);
+        if (pinch && Pt.size === 2) {
+          const a = [...Pt.values()],
+            d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]),
+            m = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2];
+          cam.x -= (m[0] - pinch.m[0]) / cs;
+          cam.y -= (m[1] - pinch.m[1]) / cs;
+          pinch.m = m;
+          cs = Math.max(14, Math.min(80, (pinch.cs * d) / pinch.d));
+          return;
+        }
+        if (drag) {
+          cam.x -= (ev.clientX - drag.x) / cs;
+          cam.y -= (ev.clientY - drag.y) / cs;
+          drag.mv +=
+            Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y);
+          drag.x = ev.clientX;
+          drag.y = ev.clientY;
+        } else if (drawing) {
+          const h = hc(toW(ev));
+          if (h[0] !== last[0] || h[1] !== last[1]) {
+            lineHalf(last, h);
+            last = h;
+          }
+        }
+      });
+      const up = (ev) => {
+        if (drag && drag.mv < 8) {
+          const w = toW(ev);
+          let b = null,
+            bd = 9;
+          E.forEach((e) => {
+            const d = Math.hypot(e.x + 0.5 - w[0], e.y + 0.5 - w[1]),
+              lim = e.pop !== undefined ? 2.2 : 1;
+            if (d < lim && d < bd) {
+              bd = d;
+              b = e;
+            }
+          });
+          sel = b;
+          panel();
+        }
+        Pt.delete(ev.pointerId);
+        if (Pt.size < 2) pinch = null;
+        if (!Pt.size) {
+          drag = null;
+          drawing = false;
+        }
+      };
+      cv.addEventListener("pointerup", up);
+      cv.addEventListener("pointercancel", up);
+      cv.addEventListener(
+        "wheel",
+        (ev) => {
+          ev.preventDefault();
+          cs = Math.max(14, Math.min(80, cs * (ev.deltaY < 0 ? 1.1 : 0.9)));
+        },
+        { passive: false },
+      );
+      function ui() {
+        $("tabs").innerHTML = "";
+        for (const k in TAB) {
+          const b = document.createElement("button");
+          b.textContent = TAB[k];
+          b.className = TOOLS[k].some((t) => t[0] === tool) ? "on" : "";
+          b.onclick = () => {
+            tool = TOOLS[k][0][0];
+            ui();
+          };
+          $("tabs").appendChild(b);
+        }
+        const cur = Object.values(TOOLS).find((g) =>
+          g.some((t) => t[0] === tool),
+        );
+        $("tools").innerHTML = "";
+        cur.forEach((t) => {
+          const b = document.createElement("button");
+          b.className = t[0] === tool ? "on" : "";
+          b.innerHTML =
+            t[1] +
+            "<small>" +
+            (t[0] === "move"
+              ? "drag to explore"
+              : t[0] === "bulldoze"
+                ? "refund 50%"
+                : "KSh " +
+                  fmt(t[2]) +
+                  (t[0] === "road" || t[0] === "rail" ? " / step" : "") +
+                  (STONE[t[0]] ? " · " + STONE[t[0]] + " stone" : "")) +
+            "</small>";
+          b.onclick = () => {
+            tool = t[0];
+            ui();
+          };
+          $("tools").appendChild(b);
+        });
+      }
+      // ---------- routing & agents ----------
+      function near(e, ty) {
+        let best = null,
+          bd = 9;
+        for (let i = 2 * e.x - 2; i <= 2 * e.x + 3; i++)
+          for (let j = 2 * e.y - 2; j <= 2 * e.y + 3; j++) {
+            const k = i + "," + j,
+              m = ADJ.get(k);
+            if (!m || !m.size) continue;
+            if (ty && ![...m.values()].includes(ty)) continue;
+            const d = Math.hypot(
+              i / 2 + 0.25 - e.x - 0.5,
+              j / 2 + 0.25 - e.y - 0.5,
+            );
+            if (d < bd) {
+              bd = d;
+              best = k;
+            }
+          }
+        return bd <= 1.3 ? best : null;
+      }
+      function route(a, b, ty) {
+        const s = near(a, ty),
+          g = near(b, ty);
+        if (!s || !g) return null;
+        const pv = new Map([[s, null]]),
+          q = [s];
+        for (let h = 0; h < q.length; h++) {
+          const u = q[h];
+          if (u === g) break;
+          for (const [v, t] of ADJ.get(u) || [])
+            if ((!ty || t === ty) && !pv.has(v)) {
+              pv.set(v, u);
+              q.push(v);
+            }
+        }
+        if (!pv.has(g)) return null;
+        const path = [];
+        let u = g;
+        while (u) {
+          const [i, j] = u.split(",").map(Number);
+          path.push([i / 2 + 0.25, j / 2 + 0.25]);
+          u = pv.get(u);
+        }
+        path.reverse();
+        path.unshift([a.x + 0.5, a.y + 0.5]);
+        path.push([b.x + 0.5, b.y + 0.5]);
+        return { path };
+      }
+      function walker(a, b) {
+        if (a === b || AG.filter((g) => g.k === "p").length > 130) return;
+        const r = route(a, b);
+        let path;
+        if (r) path = r.path;
+        else if (Math.hypot(a.x - b.x, a.y - b.y) < 3.5)
+          path = [
+            [a.x + 0.5, a.y + 0.5],
+            [b.x + 0.5, b.y + 0.5],
+          ];
+        else return;
+        AG.push({
+          p: path,
+          i: 0,
+          f: 0,
+          v: 0.9,
+          k: "p",
+          x: path[0][0],
+          y: path[0][1],
+          h: 0,
+        });
+      }
+      function haul(a, b, res, n) {
+        const T = E.filter((e) => e.t === "depot").length * 4,
+          R = E.filter((e) => e.t === "station").length * 2,
+          ut = AG.filter((g) => g.k === "truck").length,
+          ur = AG.filter((g) => g.k === "train").length;
+        let r = null,
+          k;
+        if (ur < R) {
+          r = route(a, b, "rail");
+          k = "train";
+        }
+        if (!r && ut < T) {
+          r = route(a, b, "road");
+          k = "truck";
+        }
+        if (!r) {
+          a.stat =
+            !T && !R
+              ? "Cannot move " +
+                res +
+                ": no vehicles. Build a Truck Depot (Logistics)."
+              : ut >= T && ur >= R
+                ? "All vehicles busy. Add depots or stations."
+                : "No road (or railway) link from here to the " +
+                  LBL[b.t] +
+                  ".";
+          return false;
+        }
+        a.st[res] -= n;
+        a.stat = "";
+        money -= k === "train" ? 30 : 50;
+        AG.push({
+          p: r.path,
+          i: 0,
+          f: 0,
+          v: k === "train" ? 3.2 : 1.8,
+          k,
+          x: r.path[0][0],
+          y: r.path[0][1],
+          h: 0,
+          c: { r: res, n },
+          to: b,
+        });
+        return true;
+      }
+      function stepAg(dt) {
+        AG.forEach((a) => {
+          let d = a.v * dt * gs;
+          while (d > 0 && a.i < a.p.length - 1) {
+            const P = a.p[a.i],
+              Q = a.p[a.i + 1],
+              L = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1e-6,
+              rem = L * (1 - a.f);
+            if (d >= rem) {
+              d -= rem;
+              a.i++;
+              a.f = 0;
+            } else {
+              a.f += d / L;
+              d = 0;
+            }
+          }
+          if (a.i >= a.p.length - 1) a.done = 1;
+          else {
+            const P = a.p[a.i],
+              Q = a.p[a.i + 1];
+            a.x = P[0] + (Q[0] - P[0]) * a.f;
+            a.y = P[1] + (Q[1] - P[1]) * a.f;
+            a.h = Math.atan2(Q[1] - P[1], Q[0] - P[0]);
+          }
+        });
+        AG = AG.filter((a) => {
+          if (!a.done) return true;
+          if (a.c && E.includes(a.to)) {
+            const s = a.to.st;
+            s[a.c.r] = Math.min(
+              a.to.pop !== undefined ? 500 : 80,
+              (s[a.c.r] || 0) + a.c.n,
+            );
+          }
+          return false;
+        });
+      }
+      // ---------- simulation ----------
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      function sim() {
+        day++;
+        const P = {},
+          find = (a) => {
+            if (!(a in P)) P[a] = a;
+            while (P[a] !== a) {
+              P[a] = P[P[a]];
+              a = P[a];
+            }
+            return a;
+          },
+          un = (a, b) => {
+            P[find(a)] = find(b);
+          };
+        ED.forEach((e) => un("n" + e.a, "n" + e.b));
+        E.forEach((e) => {
+          const n = near(e);
+          if (n) un("e" + e.id, "n" + n);
+          E.forEach((o) => {
+            if (o !== e && Math.abs(o.x - e.x) <= 2 && Math.abs(o.y - e.y) <= 2)
+              un("e" + e.id, "e" + o.id);
+          });
+        });
+        const comp = {};
+        E.forEach((e) => {
+          (comp[find("e" + e.id)] = comp[find("e" + e.id)] || {
+            es: [],
+            rail: 0,
+            road: 0,
+          }).es.push(e);
+        });
+        ED.forEach((e) => {
+          const c = comp[find("n" + e.a)];
+          if (c) {
+            if (e.t === "rail") c.rail = 1;
+            else c.road = 1;
+          }
+        });
+        let inc = 0,
+          hs = 0,
+          n = 0,
+          fs = 0,
+          fd = 0;
+        popTot = 0;
+        // production: nothing appears without its source
+        E.forEach((e) => {
+          const s = e.st,
+            t = e.t;
+          if (t === "farm") s.maize = Math.min(60, (s.maize || 0) + 8);
+          else if (t === "tea") s.leaf = Math.min(40, (s.leaf || 0) + 6);
+          else if (t === "quarry") s.stone = Math.min(60, (s.stone || 0) + 6);
+          else if (t === "factory") {
+            if (s.maize >= 5 && (s.flour || 0) < 80) {
+              s.maize -= 5;
+              s.flour = (s.flour || 0) + 4;
+            }
+            if (s.leaf >= 4) {
+              s.leaf -= 4;
+              inc += 3200;
+            }
+          }
+        });
+        // hauling: needs vehicles + road/rail
+        const FAC = E.filter((e) => e.t === "factory"),
+          YD = E.filter((e) => e.t === "yard"),
+          SET = E.filter((e) => e.pop !== undefined);
+        E.forEach((a) => {
+          const s = a.st;
+          let res,
+            n = 10,
+            list,
+            nm2;
+          if (a.t === "farm" && s.maize >= 12) {
+            res = "maize";
+            n = 12;
+            list = FAC;
+            nm2 = "Factory";
+          } else if (a.t === "tea" && s.leaf >= 10) {
+            res = "leaf";
+            list = FAC;
+            nm2 = "Factory";
+          } else if (a.t === "quarry" && s.stone >= 10) {
+            res = "stone";
+            list = YD;
+            nm2 = "Construction Yard";
+          } else if (a.t === "factory" && s.flour >= 10) {
+            res = "flour";
+            list = SET.slice().sort(
+              (x, y) => (x.st.flour || 0) / x.pop - (y.st.flour || 0) / y.pop,
+            );
+            nm2 = "settlement";
+          } else return;
+          if (!list.length) {
+            a.stat = "Nowhere to send " + res + ". Build a " + nm2 + ".";
+            return;
+          }
+          for (const b of a.t === "factory"
+            ? list
+            : list.slice().sort(() => Math.random() - 0.5))
+            if (haul(a, b, res, n)) return;
+        });
+        for (const k in comp) {
+          const c = comp[k],
+            s = { goods: 0, edu: 0, health: 0, jobs: 0, admin: 0 },
+            d = { goods: 0, edu: 0, health: 0, jobs: 0, admin: 0 },
+            eff = c.rail ? 1 : c.road ? 0.85 : 1;
+          c.es.forEach((e) => {
+            if (e.pop !== undefined) {
+              d.goods += e.pop * 0.3;
+              d.edu += e.pop * 0.3;
+              d.health += e.pop * 0.25;
+              d.jobs += e.pop * 0.4;
+              d.admin += e.pop;
+            } else {
+              const p = SUP[e.t] || {};
+              for (const r in p) s[r] += p[r] * eff;
+              inc += INC[e.t] || 0;
+            }
+            inc -= 100;
+          });
+          const v = {};
+          for (const r in s) v[r] = d[r] ? Math.min(1, s[r] / d[r]) : 1;
+          const sets = c.es.filter((e) => e.pop !== undefined);
+          sets.forEach((e) => {
+            const pol = E.some(
+              (o) =>
+                (o.t === "factory" || o.t === "quarry") &&
+                Math.abs(o.x - e.x) <= 2 &&
+                Math.abs(o.y - e.y) <= 2,
+            )
+              ? 0.12
+              : 0;
+            const need = e.pop * 0.05,
+              have = e.st.flour || 0,
+              fed = need ? Math.min(1, have / need) : 1;
+            e.st.flour = Math.max(0, have - need);
+            fs += fed * e.pop;
+            fd += e.pop;
+            e.need = {
+              food: fed,
+              jobs: v.jobs,
+              edu: v.edu,
+              health: v.health,
+              goods: v.goods,
+              admin: v.admin,
+              pol,
+            };
+            e.link = c.rail ? "railway" : c.road ? "road" : "none";
+            if (e.bar > 0) e.bar--;
+            e.h = Math.max(
+              0,
+              fed * 0.3 +
+                v.jobs * 0.15 +
+                v.edu * 0.15 +
+                v.health * 0.15 +
+                v.goods * 0.1 +
+                v.admin * 0.15 -
+                pol +
+                (e.bar > 0 ? 0.08 : 0),
+            );
+            const cap = CAP[e.t];
+            e.full = e.pop >= cap - 1;
+            e.pop += (e.h - 0.55) * e.pop * 0.04 + (e.h > 0.7 ? 0.3 : 0);
+            e.pop = Math.max(3, Math.min(cap, e.pop));
+            inc += e.pop * 30 * e.h * (0.4 + 0.6 * v.admin);
+            popTot += e.pop;
+            hs += e.h * e.pop;
+            n += e.pop;
+            if (fed < 0.5 && day % 8 === 0)
+              msg(
+                "Hunger in " +
+                  e.name +
+                  ". Send it flour: Farm → Factory → settlement!",
+              );
+            for (let i = 0; i < 1 + Math.floor(e.pop / 50); i++)
+              if (Math.random() < 0.7) walker(e, pick(E));
+          });
+        }
+        inc -= ED.size * 5;
+        money += inc;
+        if (money < 0) money = 0;
+        hapAvg = n ? hs / n : 0;
+        foodPct = fd ? Math.min(1, fs / fd) : 1;
+        if (day % 45 === 0) msg(pick(FACTS));
+        hud();
+        if (sel) panel();
+      }
+      function hud() {
+        $("money").textContent = fmt(money);
+        $("pop").textContent = fmt(popTot);
+        $("hap").textContent = Math.round(hapAvg * 100) + "%";
+        $("food").textContent = Math.round(foodPct * 100) + "%";
+        $("day").textContent = day;
+        const sum = (t, r) =>
+            fmt(
+              E.filter((e) => e.t === t).reduce(
+                (a, e) => a + (e.st[r] || 0),
+                0,
+              ),
+            ),
+          T = E.filter((e) => e.t === "depot").length * 4,
+          R = E.filter((e) => e.t === "station").length * 2;
+        $("chips").innerHTML =
+          "<span>Maize " +
+          sum("farm", "maize") +
+          "</span><span>Tea leaf " +
+          sum("tea", "leaf") +
+          "</span><span>Stone " +
+          stoneTot().toFixed(0) +
+          "</span><span>Flour (factories) " +
+          sum("factory", "flour") +
+          "</span><span>Trucks " +
+          AG.filter((g) => g.k === "truck").length +
+          "/" +
+          T +
+          "</span><span>Trains " +
+          AG.filter((g) => g.k === "train").length +
+          "/" +
+          R +
+          "</span>";
+      }
+      window.baraza = () => {
+        if (!sel) return;
+        if (money < 5000) {
+          msg("Not enough KSh");
+          return;
+        }
+        money -= 5000;
+        sel.bar = 30;
+        msg("Baraza held in " + sel.name + ". People feel heard.");
+        hud();
+        panel();
+      };
+      function panel() {
+        const p = $("panel");
+        if (!sel || !E.includes(sel)) {
+          p.style.display = "none";
+          return;
+        }
+        const e = sel;
+        if (e.pop === undefined) {
+          p.innerHTML =
+            "<b>" +
+            LBL[e.t] +
+            "</b><br>Stock: " +
+            (Object.entries(e.st)
+              .map(([k, v]) => k + " " + Math.floor(v))
+              .join(", ") || "empty") +
+            (e.stat ? "<br><b>" + e.stat + "</b>" : "") +
+            "<br><i>" +
+            (TIP[e.t] || "") +
+            "</i>";
+          p.style.display = "block";
+          return;
+        }
+        const nd = e.need || {};
+        const row = (l, v) => {
+          v = v == null ? 1 : v;
+          return (
+            l +
+            " " +
+            Math.round(v * 100) +
+            '%<div class="bar"><i style="width:' +
+            v * 100 +
+            "%;background:" +
+            (v < 0.5
+              ? "repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 5px)"
+              : "#000") +
+            '"></i></div>'
+          );
+        };
+        const tip =
+          nd.food == null
+            ? ""
+            : nd.food < 0.8
+              ? "Out of flour. Farm → Depot trucks → Factory → road to here."
+              : nd.admin < 0.7
+                ? "No local administration. Build a Chief’s Camp."
+                : nd.jobs < 0.7
+                  ? "Few jobs. Add a factory, tea estate or quarry."
+                  : nd.edu < 0.7
+                    ? "Build a school nearby."
+                    : nd.health < 0.7
+                      ? "Build a clinic."
+                      : nd.goods < 0.7
+                        ? "Needs a factory or market."
+                        : e.full
+                          ? "Full! Upgrade to " +
+                            (e.t === "village" ? "a town" : "a city") +
+                            "."
+                          : "Thriving.";
+        p.innerHTML =
+          "<b>" +
+          e.name +
+          "</b> (" +
+          e.t +
+          ") · " +
+          fmt(e.pop) +
+          "/" +
+          CAP[e.t] +
+          " people · happy " +
+          Math.round(e.h * 100) +
+          "%<br>Led by: " +
+          TITLE[e.t] +
+          " · " +
+          (nd.admin > 0 ? "Administered" : "No administration") +
+          " · link: " +
+          (e.link || "none") +
+          " · flour stock " +
+          fmt(e.st.flour || 0) +
+          '<div style="columns:2;margin-top:4px">' +
+          row("Food", nd.food) +
+          row("Jobs", nd.jobs) +
+          row("Education", nd.edu) +
+          row("Health", nd.health) +
+          row("Goods", nd.goods) +
+          row("Administration", nd.admin) +
+          "</div>" +
+          (nd.pol ? "<div>Pollution nearby −12%</div>" : "") +
+          "<i>" +
+          tip +
+          '</i><br><button onclick="baraza()">Hold baraza (KSh 5,000)</button>';
+        p.style.display = "block";
+      }
+      // ---------- drawing ----------
+      const K = "#000",
+        Wt = "#fff";
+      function contour(x0, y0, x1, y1, k, lw) {
+        cx.lineWidth = lw;
+        cx.beginPath();
+        for (let y = y0; y < y1; y++)
+          for (let x = x0; x < x1; x++) {
+            const a = F(x, y)[k],
+              b = F(x + 1, y)[k],
+              c = F(x + 1, y + 1)[k],
+              d = F(x, y + 1)[k],
+              p = [];
+            if (a < 0 != b < 0) p.push([x + a / (a - b), y]);
+            if (b < 0 != c < 0) p.push([x + 1, y + b / (b - c)]);
+            if (d < 0 != c < 0) p.push([x + d / (d - c), y + 1]);
+            if (a < 0 != d < 0) p.push([x, y + a / (a - d)]);
+            for (let i = 0; i + 1 < p.length; i += 2) {
+              const A = S(p[i]),
+                B = S(p[i + 1]);
+              cx.moveTo(A[0], A[1]);
+              cx.lineTo(B[0], B[1]);
+            }
+          }
+        cx.stroke();
+      }
+      function house(x, y, h, tall) {
+        cx.fillStyle = Wt;
+        cx.strokeStyle = K;
+        cx.lineWidth = 1;
+        if (tall) {
+          cx.fillRect(x - h * 0.5, y - h * 1.3, h, h * 1.6);
+          cx.strokeRect(x - h * 0.5, y - h * 1.3, h, h * 1.6);
+          cx.fillStyle = K;
+          for (let k = 0; k < 3; k++) {
+            cx.fillRect(
+              x - h * 0.28,
+              y - h * 1.1 + k * h * 0.45,
+              h * 0.18,
+              h * 0.18,
+            );
+            cx.fillRect(
+              x + h * 0.1,
+              y - h * 1.1 + k * h * 0.45,
+              h * 0.18,
+              h * 0.18,
+            );
+          }
+        } else {
+          cx.fillRect(x - h / 2, y - h * 0.3, h, h * 0.7);
+          cx.strokeRect(x - h / 2, y - h * 0.3, h, h * 0.7);
+          cx.beginPath();
+          cx.moveTo(x - h * 0.64, y - h * 0.3);
+          cx.lineTo(x, y - h * 0.88);
+          cx.lineTo(x + h * 0.64, y - h * 0.3);
+          cx.closePath();
+          cx.fill();
+          cx.stroke();
+        }
+      }
+      function leaf(x, y, r) {
+        cx.beginPath();
+        cx.ellipse(x, y, r, r * 0.45, -0.7, 0, 7);
+        cx.fill();
+      }
+      function bd(t, c, u) {
+        const g = cx,
+          px = c[0] - u / 2,
+          py = c[1] - u / 2;
+        g.strokeStyle = K;
+        g.fillStyle = Wt;
+        g.lineWidth = 1.5;
+        switch (t) {
+          case "school":
+            g.beginPath();
+            g.moveTo(px + u * 0.1, py + u * 0.1);
+            g.lineTo(px + u * 0.5, py + u * 0.1);
+            g.lineTo(px + u * 0.5, py + u * 0.5);
+            g.lineTo(px + u * 0.9, py + u * 0.5);
+            g.lineTo(px + u * 0.9, py + u * 0.9);
+            g.lineTo(px + u * 0.1, py + u * 0.9);
+            g.closePath();
+            g.fill();
+            g.stroke();
+            break;
+          case "clinic":
+            g.fillRect(px + u * 0.1, py + u * 0.1, u * 0.8, u * 0.8);
+            g.strokeRect(px + u * 0.1, py + u * 0.1, u * 0.8, u * 0.8);
+            g.fillStyle = K;
+            g.fillRect(px + u * 0.43, py + u * 0.25, u * 0.14, u * 0.5);
+            g.fillRect(px + u * 0.25, py + u * 0.43, u * 0.5, u * 0.14);
+            break;
+          case "market":
+            [0, 0.5].forEach((o) => {
+              g.fillRect(px + u * (0.05 + o), py + u * 0.3, u * 0.42, u * 0.4);
+              g.strokeRect(
+                px + u * (0.05 + o),
+                py + u * 0.3,
+                u * 0.42,
+                u * 0.4,
+              );
+            });
+            break;
+          case "farm":
+            g.strokeRect(px + u * 0.05, py + u * 0.1, u * 0.9, u * 0.8);
+            g.fillStyle = K;
+            for (let i = 0; i < 3; i++)
+              for (let j = 0; j < 3; j++)
+                leaf(
+                  px + u * (0.25 + i * 0.25),
+                  py + u * (0.28 + j * 0.22),
+                  u * 0.1,
+                );
+            break;
+          case "tea":
+            g.fillStyle = K;
+            for (let i = 0; i < 3; i++)
+              for (let j = 0; j < 2; j++) {
+                leaf(
+                  px + u * (0.25 + i * 0.25),
+                  py + u * (0.3 + j * 0.4),
+                  u * 0.12,
+                );
+                leaf(
+                  px + u * (0.38 + i * 0.25),
+                  py + u * (0.5 + j * 0.4) - u * 0.2,
+                  u * 0.1,
+                );
+              }
+            break;
+          case "factory":
+            g.fillRect(px + u * 0.05, py + u * 0.35, u * 0.9, u * 0.55);
+            g.strokeRect(px + u * 0.05, py + u * 0.35, u * 0.9, u * 0.55);
+            g.fillStyle = K;
+            g.fillRect(px + u * 0.15, py + u * 0.1, u * 0.14, u * 0.3);
+            g.fillRect(px + u * 0.6, py + u * 0.15, u * 0.14, u * 0.25);
+            g.lineWidth = 1;
+            g.beginPath();
+            for (let i = 1; i < 4; i++) {
+              g.moveTo(px + u * 0.05, py + u * (0.35 + i * 0.14));
+              g.lineTo(px + u * 0.95, py + u * (0.35 + i * 0.14));
+            }
+            g.stroke();
+            g.beginPath();
+            g.moveTo(px + u * 0.22, py + u * 0.1);
+            g.quadraticCurveTo(
+              px + u * 0.1,
+              py - u * 0.1,
+              px + u * 0.3,
+              py - u * 0.25,
+            );
+            g.stroke();
+            break;
+          case "quarry":
+            g.beginPath();
+            for (let i = 0; i < 16; i++) {
+              const a = (i * Math.PI) / 8,
+                r = i % 2 ? u * 0.25 : u * 0.5;
+              g.lineTo(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r);
+            }
+            g.closePath();
+            g.fill();
+            g.stroke();
+            break;
+          case "chief":
+            g.fillRect(px + u * 0.15, py + u * 0.4, u * 0.7, u * 0.5);
+            g.strokeRect(px + u * 0.15, py + u * 0.4, u * 0.7, u * 0.5);
+            g.beginPath();
+            g.moveTo(px + u * 0.5, py + u * 0.4);
+            g.lineTo(px + u * 0.5, py - u * 0.1);
+            g.stroke();
+            g.fillStyle = K;
+            g.beginPath();
+            g.moveTo(px + u * 0.5, py - u * 0.1);
+            g.lineTo(px + u * 0.9, py + u * 0.05);
+            g.lineTo(px + u * 0.5, py + u * 0.2);
+            g.fill();
+            break;
+          case "depot":
+            g.fillRect(px + u * 0.1, py + u * 0.3, u * 0.8, u * 0.5);
+            g.strokeRect(px + u * 0.1, py + u * 0.3, u * 0.8, u * 0.5);
+            g.fillStyle = K;
+            [0.3, 0.7].forEach((o) => {
+              g.beginPath();
+              g.arc(px + u * o, py + u * 0.82, u * 0.09, 0, 7);
+              g.fill();
+            });
+            g.fillRect(px + u * 0.15, py + u * 0.4, u * 0.3, u * 0.2);
+            break;
+          case "station":
+            g.fillRect(px + u * 0.1, py + u * 0.4, u * 0.8, u * 0.45);
+            g.strokeRect(px + u * 0.1, py + u * 0.4, u * 0.8, u * 0.45);
+            g.beginPath();
+            g.moveTo(px, py + u * 0.4);
+            g.lineTo(px + u * 0.5, py + u * 0.1);
+            g.lineTo(px + u, py + u * 0.4);
+            g.closePath();
+            g.fill();
+            g.stroke();
+            g.fillStyle = K;
+            g.fillRect(px + u * 0.42, py + u * 0.58, u * 0.16, u * 0.27);
+            break;
+          case "yard":
+            [
+              [0.1, 0.5],
+              [0.45, 0.5],
+              [0.28, 0.22],
+            ].forEach(([a, b]) => {
+              g.fillRect(px + u * a, py + u * b, u * 0.4, u * 0.28);
+              g.strokeRect(px + u * a, py + u * b, u * 0.4, u * 0.28);
+            });
+            break;
+          case "po":
+          case "cco": {
+            const w = t === "cco" ? 1.1 : 0.9;
+            g.fillRect(c[0] - (u * w) / 2, py + u * 0.3, u * w, u * 0.55);
+            g.strokeRect(c[0] - (u * w) / 2, py + u * 0.3, u * w, u * 0.55);
+            g.fillStyle = K;
+            g.font = "bold " + Math.max(8, u * 0.26) + "px Georgia,serif";
+            g.textAlign = "center";
+            g.fillText(t === "po" ? "P.O" : "C.C.O", c[0], py + u * 0.65);
+            g.textAlign = "left";
+            if (t === "cco") {
+              g.beginPath();
+              g.moveTo(c[0], py + u * 0.3);
+              g.lineTo(c[0], py - u * 0.2);
+              g.stroke();
+              g.beginPath();
+              g.moveTo(c[0], py - u * 0.2);
+              g.lineTo(c[0] + u * 0.35, py - u * 0.08);
+              g.lineTo(c[0], py + u * 0.05);
+              g.fill();
+            }
+            break;
+          }
+        }
+      }
+      function veh(k, u, ld) {
+        const g = cx;
+        g.fillStyle = K;
+        g.strokeStyle = Wt;
+        g.lineWidth = 1;
+        if (k === "train") {
+          for (let i = 0; i < 3; i++) {
+            g.fillRect(-u * 0.58 + i * u * 0.25, -u * 0.07, u * 0.22, u * 0.14);
+            g.strokeRect(
+              -u * 0.58 + i * u * 0.25,
+              -u * 0.07,
+              u * 0.22,
+              u * 0.14,
+            );
+          }
+          g.fillRect(u * 0.2, -u * 0.1, u * 0.3, u * 0.2);
+          g.strokeRect(u * 0.2, -u * 0.1, u * 0.3, u * 0.2);
+          g.fillStyle = Wt;
+          g.fillRect(u * 0.38, -u * 0.05, u * 0.07, u * 0.1);
+          g.fillStyle = K;
+          g.fillRect(u * 0.26, -u * 0.15, u * 0.06, u * 0.06);
+        } else {
+          g.fillRect(-u * 0.14, -u * 0.07, u * 0.2, u * 0.14);
+          g.strokeRect(-u * 0.14, -u * 0.07, u * 0.2, u * 0.14);
+          g.fillRect(u * 0.08, -u * 0.06, u * 0.08, u * 0.12);
+          g.fillStyle = Wt;
+          g.fillRect(u * 0.12, -u * 0.04, u * 0.03, u * 0.08);
+          if (ld) {
+            g.fillRect(-u * 0.1, -u * 0.03, u * 0.1, u * 0.06);
+          }
+        }
+      }
+      function draw(t) {
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx.setLineDash([]);
+        cx.fillStyle = Wt;
+        cx.fillRect(0, 0, VW, VH);
+        cx.lineCap = "round";
+        cx.lineJoin = "round";
+        cx.strokeStyle = K;
+        cx.fillStyle = K;
+        cx.textAlign = "left";
+        const x0 = Math.floor(cam.x - VW / 2 / cs) - 1,
+          x1 = Math.ceil(cam.x + VW / 2 / cs) + 1,
+          y0 = Math.floor(cam.y - VH / 2 / cs) - 1,
+          y1 = Math.ceil(cam.y + VH / 2 / cs) + 1,
+          u = cs;
+        contour(x0, y0, x1, y1, 0, 2);
+        contour(x0, y0, x1, y1, 1, 1.2);
+        // rivers: line-style channel like a topographic map
+        contour(x0, y0, x1, y1, 3, Math.max(3, u * 0.14));
+        contour(x0, y0, x1, y1, 4, Math.max(3, u * 0.14));
+        cx.strokeStyle = Wt;
+        contour(x0, y0, x1, y1, 3, Math.max(1.2, u * 0.05));
+        contour(x0, y0, x1, y1, 4, Math.max(1.2, u * 0.05));
+        cx.strokeStyle = K;
+        cx.font = "italic " + Math.max(10, u * 0.5) + "px Georgia,serif";
+        cx.lineWidth = 1;
+        for (let y = y0; y < y1; y++)
+          for (let x = x0; x < x1; x++) {
+            const f = F(x, y);
+            if (f[0] < -0.01) {
+              if (rnd(x, y, 5) < 0.22) {
+                const p = S([x + 0.2, y + 0.5]);
+                cx.beginPath();
+                cx.moveTo(p[0], p[1]);
+                cx.quadraticCurveTo(
+                  p[0] + u * 0.15,
+                  p[1] - u * 0.15,
+                  p[0] + u * 0.3,
+                  p[1],
+                );
+                cx.quadraticCurveTo(
+                  p[0] + u * 0.45,
+                  p[1] + u * 0.15,
+                  p[0] + u * 0.6,
+                  p[1],
+                );
+                cx.stroke();
+              }
+              if (f[0] < -0.12 && x % 16 === 0 && y % 16 === 0) {
+                const p = S([x, y]);
+                cx.fillText(
+                  "L. " + NAMES[((x * 3 + y * 7) & 255) % NAMES.length],
+                  p[0],
+                  p[1],
+                );
+              }
+            } else if (f[1] < 0) {
+              if (rnd(x, y, 6) < 0.5) {
+                const p = S([x + rnd(x, y, 8), y + rnd(x, y, 9)]);
+                cx.beginPath();
+                cx.arc(p[0], p[1], 1.2, 0, 7);
+                cx.fill();
+              }
+              if (f[1] < -0.04 && x % 14 === 0 && y % 14 === 0) {
+                const p = S([x, y]);
+                cx.fillText("G.P.", p[0], p[1]);
+              }
+            } else {
+              if (Math.abs(f[3]) < 0.02 && (x * 7 + y * 13) % 29 === 0) {
+                const p = S([x + 0.6, y]);
+                cx.fillText(
+                  "R. " + NAMES[((x + y * 5) & 255) % NAMES.length],
+                  p[0],
+                  p[1],
+                );
+              }
+              if (
+                f[2] &&
+                Math.abs(f[3]) > 0.05 &&
+                Math.abs(f[4]) > 0.05 &&
+                !CLEAR.has(x + "," + y)
+              ) {
+                const p = S([
+                    x + 0.5 + (rnd(x, y, 1) - 0.5) * 0.5,
+                    y + 0.5 + (rnd(x, y, 2) - 0.5) * 0.5,
+                  ]),
+                  r = u * 0.22;
+                cx.fillStyle = Wt;
+                cx.beginPath();
+                cx.arc(p[0], p[1] - r * 0.6, r, 0, 7);
+                cx.fill();
+                cx.stroke();
+                cx.beginPath();
+                cx.moveTo(p[0], p[1] + r * 0.4);
+                cx.lineTo(p[0], p[1] + r * 1.3);
+                cx.stroke();
+                cx.fillStyle = K;
+              }
+            }
+          }
+        // roads, bridges, rails
+        const pass = (t, w, col, dash) => {
+          cx.strokeStyle = col;
+          cx.lineWidth = w;
+          cx.setLineDash(dash);
+          cx.beginPath();
+          ED.forEach((e) => {
+            if (e.t !== t) return;
+            const A = S(hp(e.a)),
+              B = S(hp(e.b));
+            cx.moveTo(A[0], A[1]);
+            cx.lineTo(B[0], B[1]);
+          });
+          cx.stroke();
+          cx.setLineDash([]);
+        };
+        ED.forEach((e) => {
+          if (!e.br) return;
+          const A = S(hp(e.a)),
+            B = S(hp(e.b)),
+            a = Math.atan2(B[1] - A[1], B[0] - A[0]),
+            nx = -Math.sin(a) * u * 0.3,
+            ny = Math.cos(a) * u * 0.3;
+          cx.strokeStyle = K;
+          cx.lineWidth = 2;
+          cx.beginPath();
+          cx.moveTo(A[0] + nx, A[1] + ny);
+          cx.lineTo(B[0] + nx, B[1] + ny);
+          cx.moveTo(A[0] - nx, A[1] - ny);
+          cx.lineTo(B[0] - nx, B[1] - ny);
+          cx.stroke();
+        });
+        pass("road", u * 0.42, K, []);
+        pass("road", u * 0.26, Wt, []);
+        pass("road", 1, K, [u * 0.2, u * 0.14]);
+        pass("rail", Math.max(2, u * 0.08), K, []);
+        cx.strokeStyle = K;
+        cx.lineWidth = 1.3;
+        cx.beginPath();
+        ED.forEach((e) => {
+          if (e.t !== "rail") return;
+          const A = S(hp(e.a)),
+            B = S(hp(e.b)),
+            a = Math.atan2(B[1] - A[1], B[0] - A[0]),
+            nx = -Math.sin(a) * u * 0.14,
+            ny = Math.cos(a) * u * 0.14,
+            m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+          cx.moveTo(m[0] + nx, m[1] + ny);
+          cx.lineTo(m[0] - nx, m[1] - ny);
+        });
+        cx.stroke();
+        // buildings
+        E.forEach((e) => {
+          const c = S([e.x + 0.5, e.y + 0.5]);
+          if (c[0] < -200 || c[0] > VW + 200 || c[1] < -200 || c[1] > VH + 200)
+            return;
+          cx.strokeStyle = K;
+          cx.fillStyle = Wt;
+          cx.lineWidth = 1.5;
+          if (e.pop !== undefined) {
+            const n = Math.min(70, Math.ceil(e.pop / 8)),
+              R = (0.25 + Math.sqrt(n) * 0.3) * u;
+            cx.lineWidth = 1.4;
+            cx.setLineDash(e.h > 0.65 ? [] : e.h > 0.4 ? [7, 4] : [1, 4]);
+            cx.beginPath();
+            cx.arc(c[0], c[1], R + u * 0.5, 0, 7);
+            cx.stroke();
+            cx.setLineDash([]);
+            const hs = [];
+            for (let i = 0; i < n; i++) {
+              const a = i * 2.399 + e.id,
+                r = (0.2 + Math.sqrt(i) * 0.3) * u;
+              hs.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 0.8]);
+            }
+            hs.map((p, i) => [p, i])
+              .sort((a, b) => a[0][1] - b[0][1])
+              .forEach(([p, i]) =>
+                house(
+                  p[0],
+                  p[1],
+                  u * (e.t === "city" ? 0.3 : 0.27),
+                  e.t === "city" && i % 3 === 0,
+                ),
+              );
+            const m = Math.min(30, Math.floor(e.pop / 4));
+            cx.fillStyle = K;
+            for (let j = 0; j < m; j++) {
+              if (Math.sin(t * 0.7 + j * 2.3 + e.id) > 0.8) continue;
+              const h = hs[(j * 3) % hs.length],
+                a = t * 0.5 + j;
+              cx.beginPath();
+              cx.arc(
+                h[0] + Math.cos(a) * u * 0.2,
+                h[1] + u * 0.25 + Math.sin(a) * u * 0.08,
+                Math.max(1.4, u * 0.045),
+                0,
+                7,
+              );
+              cx.fill();
+            }
+            cx.font = "bold " + Math.max(10, u * 0.45) + "px Georgia,serif";
+            cx.textAlign = "center";
+            cx.lineWidth = 3;
+            cx.strokeStyle = Wt;
+            cx.strokeText(e.name, c[0], c[1] + R + u * 1.1);
+            cx.fillStyle = K;
+            cx.fillText(e.name, c[0], c[1] + R + u * 1.1);
+            if (e.need && e.need.food < 0.5) {
+              cx.strokeText("!", c[0] + R, c[1] - R);
+              cx.fillText("!", c[0] + R, c[1] - R);
+            }
+            cx.textAlign = "left";
+          } else bd(e.t, c, u);
+        });
+        // vehicles and walkers
+        AG.forEach((a) => {
+          const p = S([a.x, a.y]);
+          if (a.k === "p") {
+            cx.fillStyle = K;
+            cx.beginPath();
+            cx.arc(p[0], p[1], Math.max(1.8, u * 0.06), 0, 7);
+            cx.fill();
+            return;
+          }
+          cx.save();
+          cx.translate(p[0], p[1]);
+          cx.rotate(a.h);
+          veh(a.k, u, a.c);
+          cx.restore();
+        });
+        cx.lineWidth = 2;
+        cx.strokeStyle = K;
+        cx.strokeRect(1, 1, VW - 2, VH - 2);
+      }
+      // ---------- key ----------
+      const BLD = [
+        "farm",
+        "tea",
+        "quarry",
+        "factory",
+        "yard",
+        "depot",
+        "station",
+        "school",
+        "clinic",
+        "market",
+        "chief",
+        "po",
+        "cco",
+      ];
+      const KI = [
+        ["village", "Village / town / city (houses; ring shows happiness)"],
+        ["farm", "Maize Farm: grows maize"],
+        ["tea", "Tea Estate: tea leaf"],
+        ["quarry", "Quarry: mines stone"],
+        ["factory", "Factory: maize→flour, tea→packs"],
+        ["yard", "Construction Yard: stone store for building"],
+        ["depot", "Truck Depot: owns 4 trucks"],
+        ["station", "Rail Station: owns 2 trains"],
+        ["school", "School"],
+        ["clinic", "Clinic"],
+        ["market", "Market"],
+        ["chief", "Chief’s Camp"],
+        ["po", "Post Office"],
+        ["cco", "C.C.O – County Commissioner’s Office"],
+        ["road", "Tarmac road (draw it)"],
+        ["rail", "Railway line (draw it)"],
+        ["bridge", "Bridge (built automatically)"],
+        ["river", "River"],
+        ["lake", "Lake"],
+        ["gp", "Game park (no building)"],
+        ["forest", "Forest"],
+        ["truck", "Lorry (roads only)"],
+        ["train", "Train (rails only)"],
+        ["person", "People walking"],
+      ];
+      function kdraw(id, c, u) {
+        const g = cx;
+        g.lineCap = "round";
+        g.strokeStyle = K;
+        g.fillStyle = Wt;
+        g.lineWidth = 1.5;
+        if (BLD.includes(id)) bd(id, c, u);
+        else if (id === "village") {
+          g.setLineDash([4, 3]);
+          g.beginPath();
+          g.arc(c[0], c[1], u * 0.5, 0, 7);
+          g.stroke();
+          g.setLineDash([]);
+          [
+            [-0.2, 0],
+            [0.15, -0.1],
+            [0.1, 0.2],
+            [-0.15, 0.2],
+          ].forEach((o) =>
+            house(c[0] + o[0] * u, c[1] + o[1] * u, u * 0.27, 0),
+          );
+        } else if (id === "road") {
+          g.lineWidth = u * 0.42;
+          g.beginPath();
+          g.moveTo(c[0] - u * 0.8, c[1]);
+          g.lineTo(c[0] + u * 0.8, c[1]);
+          g.stroke();
+          g.strokeStyle = Wt;
+          g.lineWidth = u * 0.26;
+          g.stroke();
+          g.strokeStyle = K;
+          g.lineWidth = 1;
+          g.setLineDash([4, 3]);
+          g.stroke();
+          g.setLineDash([]);
+        } else if (id === "rail") {
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(c[0] - u * 0.8, c[1]);
+          g.lineTo(c[0] + u * 0.8, c[1]);
+          for (let i = -3; i <= 3; i++) {
+            g.moveTo(c[0] + i * u * 0.22, c[1] - 4);
+            g.lineTo(c[0] + i * u * 0.22, c[1] + 4);
+          }
+          g.stroke();
+        } else if (id === "bridge") {
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(c[0] - u * 0.8, c[1] - u * 0.25);
+          g.lineTo(c[0] + u * 0.8, c[1] - u * 0.25);
+          g.moveTo(c[0] - u * 0.8, c[1] + u * 0.25);
+          g.lineTo(c[0] + u * 0.8, c[1] + u * 0.25);
+          g.stroke();
+        } else if (id === "river") {
+          g.lineWidth = u * 0.14;
+          g.beginPath();
+          g.moveTo(c[0] - u * 0.8, c[1] + u * 0.2);
+          g.quadraticCurveTo(c[0] - u * 0.3, c[1] - u * 0.4, c[0], c[1]);
+          g.quadraticCurveTo(
+            c[0] + u * 0.3,
+            c[1] + u * 0.4,
+            c[0] + u * 0.8,
+            c[1] - u * 0.2,
+          );
+          g.stroke();
+          g.strokeStyle = Wt;
+          g.lineWidth = u * 0.05;
+          g.stroke();
+        } else if (id === "lake") {
+          g.beginPath();
+          g.ellipse(c[0], c[1], u * 0.7, u * 0.4, 0, 0, 7);
+          g.stroke();
+          g.beginPath();
+          g.moveTo(c[0] - u * 0.3, c[1]);
+          g.quadraticCurveTo(c[0] - u * 0.15, c[1] - u * 0.12, c[0], c[1]);
+          g.quadraticCurveTo(
+            c[0] + u * 0.15,
+            c[1] + u * 0.12,
+            c[0] + u * 0.3,
+            c[1],
+          );
+          g.stroke();
+        } else if (id === "gp") {
+          g.beginPath();
+          g.arc(c[0], c[1] - u * 0.3, u * 0.6, 0, Math.PI);
+          g.closePath();
+          g.stroke();
+          g.fillStyle = K;
+          [
+            [-0.3, 0.1],
+            [0, 0.2],
+            [0.3, 0.1],
+            [-0.1, 0.35],
+            [0.15, 0.35],
+          ].forEach((o) => {
+            g.beginPath();
+            g.arc(c[0] + o[0] * u, c[1] + o[1] * u, 1.2, 0, 7);
+            g.fill();
+          });
+        } else if (id === "forest") {
+          const r = u * 0.28;
+          g.beginPath();
+          g.arc(c[0], c[1] - r * 0.4, r, 0, 7);
+          g.fill();
+          g.stroke();
+          g.beginPath();
+          g.moveTo(c[0], c[1] + r * 0.6);
+          g.lineTo(c[0], c[1] + r * 1.6);
+          g.stroke();
+        } else if (id === "truck" || id === "train") {
+          g.save();
+          g.translate(c[0], c[1]);
+          veh(id, u * 1.1, true);
+          g.restore();
+        } else if (id === "person") {
+          g.fillStyle = K;
+          [-0.3, 0, 0.3].forEach((o) => {
+            g.beginPath();
+            g.arc(c[0] + o * u, c[1] + (o ? 0 : u * 0.1), 2.2, 0, 7);
+            g.fill();
+          });
+        }
+      }
+      $("kbtn").onclick = () => {
+        const k = $("key");
+        if (k.style.display === "flex") {
+          k.style.display = "none";
+          return;
+        }
+        const main = cx,
+          L = $("klist");
+        L.innerHTML = "";
+        KI.forEach(([id, txt]) => {
+          const r = document.createElement("div");
+          r.className = "kr";
+          const c = document.createElement("canvas");
+          c.width = 60;
+          c.height = 44;
+          r.appendChild(c);
+          cx = c.getContext("2d");
+          kdraw(id, [30, 22], 32);
+          const s = document.createElement("span");
+          s.textContent = txt;
+          r.appendChild(s);
+          L.appendChild(r);
+        });
+        cx = main;
+        k.style.display = "flex";
+      };
+      $("kclose").onclick = () => {
+        $("key").style.display = "none";
+      };
+      // ---------- start ----------
+      function size() {
+        const w = $("wrap");
+        VW = w.clientWidth;
+        VH = w.clientHeight;
+        cv.width = VW * dpr;
+        cv.height = VH * dpr;
+      }
+      function start() {
+        for (let r = 0; r < 40; r++)
+          for (let a = 0; a < 12; a++) {
+            const x = Math.round(Math.cos(a) * r * 3),
+              y = Math.round(Math.sin(a) * r * 3);
+            let ok = true;
+            for (let i = -3; i <= 3 && ok; i++)
+              for (let j = -3; j <= 3; j++) {
+                const f = F(x + i, y + j);
+                if (
+                  f[0] < 0.12 ||
+                  f[1] < 0.05 ||
+                  f[2] ||
+                  Math.abs(f[3]) < 0.06 ||
+                  Math.abs(f[4]) < 0.06
+                ) {
+                  ok = false;
+                  break;
+                }
+              }
+            if (ok) {
+              add("village", x, y);
+              add("farm", x + 2, y + 1);
+              add("yard", x - 2, y + 1).st.stone = 40;
+              cam = { x: x + 0.5, y: y + 0.5 };
+              return;
+            }
+          }
+        add("village", 0, 0);
+      }
+      $("go").onclick = () => {
+        $("intro").style.display = "none";
+      };
+      $("spd").onclick = () => {
+        gs = gs === 1 ? 2 : gs === 2 ? 4 : 1;
+        $("spd").textContent = "x" + gs;
+      };
+      try {
+        const m = {
+          name: "Jamii Map",
+          short_name: "Jamii",
+          display: "standalone",
+          start_url: ".",
+          background_color: "#ffffff",
+          theme_color: "#ffffff",
+        };
+        const l = document.createElement("link");
+        l.rel = "manifest";
+        l.href = URL.createObjectURL(
+          new Blob([JSON.stringify(m)], { type: "application/json" }),
+        );
+        document.head.appendChild(l);
+      } catch (e) {}
+      size();
+      start();
+      ui();
+      hud();
+      addEventListener("resize", size);
+      let lt = 0,
+        acc = 0;
+      (function loop(t) {
+        const dt = Math.min(0.1, (t - lt) / 1000 || 0);
+        lt = t;
+        tm = t / 1000;
+        acc += dt * gs;
+        if (acc >= 1) {
+          acc -= 1;
+          sim();
+        }
+        stepAg(dt);
+        if (msgT > 0) {
+          msgT -= dt;
+          if (msgT <= 0) $("msg").textContent = "";
+        }
+        draw(tm);
+        requestAnimationFrame(loop);
+      })(0);
+    </script>
+  </body>
+</html>

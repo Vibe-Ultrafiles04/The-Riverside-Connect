@@ -29,7 +29,7 @@
       }
       body {
         margin: 0;
-        padding: 18px 18px calc(92px + env(safe-area-inset-bottom));
+        padding: 8px 18px calc(92px + env(safe-area-inset-bottom));
         background: radial-gradient(ellipse at top, #182746 0, var(--bg) 58%);
         color: var(--text);
         font:
@@ -829,7 +829,7 @@
         height: auto;
         min-height: 0;
         aspect-ratio: var(--ar);
-        width: min(100%, calc(62vh * var(--arn)));
+        width: min(100%, calc(70vh * var(--arn)));
         margin: 0 auto;
       }
       #preview {
@@ -974,183 +974,359 @@
         justify-content: flex-end;
         gap: 8px;
       }
+
+      /* v6: top navbar, actions dropdown, expandable preview, loaders */
+      body {
+        padding-top: 8px;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 55;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        margin: 0 0 10px;
+        background: rgba(14, 21, 40, 0.96);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 24px #0004;
+      }
+      .brand {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+      .brand strong {
+        font-size: 16px;
+        line-height: 1.2;
+      }
+      .topbar .project-name {
+        margin: 0;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .top-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex: 0 0 auto;
+      }
+      .top-actions button {
+        padding: 8px 11px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      #actionsToggle[aria-expanded="true"],
+      #expandBtn[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: #1a2b47;
+      }
+      .actions-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 8px);
+        background: rgba(20, 28, 49, 0.98);
+        border: 1px solid #36577f;
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 18px 50px #000a;
+        max-height: 72vh;
+        overflow: auto;
+      }
+      .actions-panel .toolbar {
+        margin: 0 0 10px;
+      }
+      .actions-panel .tag {
+        display: inline-block;
+      }
+      .ws-bar {
+        display: none;
+      }
+      body.expanded {
+        overflow: hidden;
+      }
+      body.expanded #workspace {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background: radial-gradient(ellipse at top, #182746 0, var(--bg) 58%);
+        padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+        overflow: auto;
+      }
+      body.expanded .ws-bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 8px;
+      }
+      body.expanded #stage {
+        width: min(100%, calc((100vh - 220px) * var(--arn)));
+      }
+      @supports (height: 100dvh) {
+        body.expanded #stage {
+          width: min(100%, calc((100dvh - 220px) * var(--arn)));
+        }
+      }
+      .loadbar {
+        height: 10px;
+        border-radius: 99px;
+        background: #0d1527;
+        border: 1px solid var(--line);
+        overflow: hidden;
+        margin: 6px 0 14px;
+      }
+      .loadbar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, #287ed8, #6555d9);
+        transition: width 0.15s;
+      }
+      .fmt-row {
+        display: grid;
+        gap: 4px;
+        margin-bottom: 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .fmt-row select {
+        width: 100%;
+      }
+      .ask-card .note {
+        font-size: 12px;
+        color: var(--muted);
+        margin: -4px 0 12px;
+      }
+      @media (max-width: 560px) {
+        .lbl {
+          display: none;
+        }
+        .top-actions button {
+          padding: 8px 10px;
+        }
+      }
+      @media (max-width: 700px) {
+        body {
+          padding-top: 8px;
+        }
+        .topbar {
+          padding: 7px 8px;
+          gap: 8px;
+        }
+      }
     </style>
   </head>
   <body>
     <div class="app">
-      <header>
-        <div>
-          <h1>Sprite Workshop</h1>
-          <p>Build, preview, edit and organise animation frames.</p>
-          <div id="projectName" class="project-name">No project selected</div>
+      <nav class="topbar" id="topbar" aria-label="Top bar">
+        <div class="brand">
+          <strong>Sprite Workshop</strong
+          ><span id="projectName" class="project-name"
+            >No project selected</span
+          >
         </div>
-        <span class="tag">Private · Saved on this device</span>
-      </header>
+        <div class="top-actions">
+          <button
+            id="actionsToggle"
+            aria-expanded="false"
+            aria-controls="actionsPanel"
+            title="Actions"
+          >
+            ⚙<span class="lbl"> Actions</span> <span id="actCaret">▾</span>
+          </button>
+          <button class="primary" id="exportVideoBtn" title="Export video">
+            🎬<span class="lbl"> Export video</span>
+          </button>
+          <button id="expandBtn" aria-pressed="false" title="Expand preview">
+            <span id="expIco">⤢</span><span class="lbl"> Expand</span>
+          </button>
+        </div>
+        <div class="actions-panel" id="actionsPanel" hidden>
+          <div class="toolbar" id="imageToolbar">
+            <button class="primary" id="addImagesBtn">
+              ＋ Add image frames</button
+            ><button id="addFolderBtn" hidden>📁 Add folder</button
+            ><button class="primary" id="addVideoBtn" hidden>
+              ＋ Add video</button
+            ><input id="videoFile" type="file" accept="video/*" hidden /><input
+              id="imageFiles"
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+            /><input
+              id="imageFolder"
+              type="file"
+              webkitdirectory
+              multiple
+              hidden
+            /><button id="exportBtn">Export project JSON</button
+            ><label class="fps" style="margin-left: 0"
+              >Export layers
+              <select id="exportLayers">
+                <option value="shown">As shown on stage</option>
+                <option value="both">Image/video + drawing</option>
+                <option value="draw">Drawing only (white)</option>
+                <option value="base">Image/video only</option>
+              </select></label
+            ><label class="upload-label" for="importProject">Import group</label
+            ><input
+              id="importProject"
+              type="file"
+              accept="application/json,.json"
+              hidden
+            />
+          </div>
+          <span class="tag">Private · Saved on this device</span>
+        </div>
+      </nav>
       <div class="layout">
         <main class="panel">
           <section class="section active image-workspace" id="stageSection">
-            <div class="toolbar" id="imageToolbar">
-              <button class="primary" id="addImagesBtn">
-                ＋ Add image frames</button
-              ><button class="primary" id="addVideoBtn" hidden>
-                ＋ Add video</button
-              ><input
-                id="videoFile"
-                type="file"
-                accept="video/*"
-                hidden
-              /><input
-                id="imageFiles"
-                type="file"
-                accept="image/*"
-                multiple
-              /><button id="exportBtn">Export project JSON</button
-              ><label class="fps" style="margin-left: 0"
-                >Export layers
-                <select id="exportLayers">
-                  <option value="shown">As shown on stage</option>
-                  <option value="both">Image/video + drawing</option>
-                  <option value="draw">Drawing only (white)</option>
-                  <option value="base">Image/video only</option>
-                </select></label
-              ><button class="primary" id="exportVideoBtn">
-                Export animation WebM</button
-              ><label class="upload-label" for="importProject"
-                >Import group</label
-              ><input
-                id="importProject"
-                type="file"
-                accept="application/json,.json"
-                hidden
+            <div id="workspace">
+              <div class="ws-bar">
+                <button id="collapseBtn">⤡ Exit full view</button>
+              </div>
+              <div class="draw-toolbar" id="drawToolbar" hidden>
+                <div class="draw-tools">
+                  <label
+                    >Pen size
+                    <input
+                      id="penSize"
+                      type="range"
+                      min="1"
+                      max="40"
+                      value="5"
+                    /><span id="penSizeValue">5 px</span></label
+                  >
+                  <label
+                    >Colour <input id="penColor" type="color" value="#172033"
+                  /></label>
+                  <button type="button" id="eraserBtn">⌫ Eraser</button>
+                  <button type="button" id="penBtn" class="active-tool">
+                    ✎ Pen
+                  </button>
+                  <button type="button" id="onionBtn" aria-pressed="true">
+                    ◉ Onion on
+                  </button>
+                  <button type="button" id="clearCanvasBtn" class="danger">
+                    🗑 Delete drawing</button
+                  ><button type="button" id="delFrameDrawBtn" class="danger">
+                    Delete frame
+                  </button>
+                  <button type="button" id="nextDrawingBtn">
+                    ＋ New frame
+                  </button>
+                </div>
+                <div
+                  class="palette"
+                  id="colorPalette"
+                  aria-label="Quick colours"
+                >
+                  <button
+                    type="button"
+                    data-color="#172033"
+                    style="--swatch: #172033"
+                    aria-label="Dark"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#ffffff"
+                    style="--swatch: #ffffff"
+                    aria-label="White"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#e74c3c"
+                    style="--swatch: #e74c3c"
+                    aria-label="Red"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#f39c12"
+                    style="--swatch: #f39c12"
+                    aria-label="Orange"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#f1c40f"
+                    style="--swatch: #f1c40f"
+                    aria-label="Yellow"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#2ecc71"
+                    style="--swatch: #2ecc71"
+                    aria-label="Green"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#3498db"
+                    style="--swatch: #3498db"
+                    aria-label="Blue"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#8e44ad"
+                    style="--swatch: #8e44ad"
+                    aria-label="Purple"
+                  ></button
+                  ><button
+                    type="button"
+                    data-color="#ff69b4"
+                    style="--swatch: #ff69b4"
+                    aria-label="Pink"
+                  ></button>
+                </div>
+              </div>
+              <div class="stage" id="stage">
+                <canvas id="onionCanvas" hidden></canvas
+                ><canvas id="drawingCanvas" hidden></canvas>
+                <div class="empty" id="empty">
+                  <strong>Your animation stage</strong>Add frames to this group
+                  to begin.
+                </div>
+                <img id="preview" alt="Selected animation frame" hidden /><span
+                  class="stage-info"
+                  id="counter"
+                  >0 / 0</span
+                >
+              </div>
+              <div class="controls">
+                <button id="firstBtn" title="First frame">|◀</button
+                ><button id="prevBtn">◀ Frame</button
+                ><button class="primary" id="forwardBtn">▶ Play</button
+                ><button id="backBtn">◀ Play reverse</button
+                ><button id="nextBtn">Frame ▶</button
+                ><button id="lastBtn" title="Last frame">▶|</button
+                ><label class="fps"
+                  >Speed
+                  <input id="fps" type="number" min="1" max="60" value="8" />
+                  FPS</label
+                >
+              </div>
+              <div class="timeline-head">
+                <span>Animation sequence</span
+                ><button type="button" id="seeAllBtn">See all frames ▦</button
+                ><span id="speedLabel">8 FPS · 125 ms</span>
+              </div>
+              <input
+                class="scrub"
+                id="scrubber"
+                type="range"
+                min="0"
+                max="0"
+                value="0"
+                disabled
               />
             </div>
-            <div class="draw-toolbar" id="drawToolbar" hidden>
-              <div class="draw-tools">
-                <label
-                  >Pen size
-                  <input
-                    id="penSize"
-                    type="range"
-                    min="1"
-                    max="40"
-                    value="5"
-                  /><span id="penSizeValue">5 px</span></label
-                >
-                <label
-                  >Colour <input id="penColor" type="color" value="#172033"
-                /></label>
-                <button type="button" id="eraserBtn">⌫ Eraser</button>
-                <button type="button" id="penBtn" class="active-tool">
-                  ✎ Pen
-                </button>
-                <button type="button" id="onionBtn" aria-pressed="true">
-                  ◉ Onion on
-                </button>
-                <button type="button" id="hideBaseBtn">🙈 Hide image</button
-                ><button type="button" id="clearCanvasBtn" class="danger">
-                  🗑 Delete drawing</button
-                ><button type="button" id="delFrameDrawBtn" class="danger">
-                  Delete frame
-                </button>
-                <button type="button" id="nextDrawingBtn">＋ New frame</button>
-              </div>
-              <div class="palette" id="colorPalette" aria-label="Quick colours">
-                <button
-                  type="button"
-                  data-color="#172033"
-                  style="--swatch: #172033"
-                  aria-label="Dark"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#ffffff"
-                  style="--swatch: #ffffff"
-                  aria-label="White"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#e74c3c"
-                  style="--swatch: #e74c3c"
-                  aria-label="Red"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#f39c12"
-                  style="--swatch: #f39c12"
-                  aria-label="Orange"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#f1c40f"
-                  style="--swatch: #f1c40f"
-                  aria-label="Yellow"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#2ecc71"
-                  style="--swatch: #2ecc71"
-                  aria-label="Green"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#3498db"
-                  style="--swatch: #3498db"
-                  aria-label="Blue"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#8e44ad"
-                  style="--swatch: #8e44ad"
-                  aria-label="Purple"
-                ></button
-                ><button
-                  type="button"
-                  data-color="#ff69b4"
-                  style="--swatch: #ff69b4"
-                  aria-label="Pink"
-                ></button>
-              </div>
-            </div>
-            <div class="stage" id="stage">
-              <canvas id="onionCanvas" hidden></canvas
-              ><canvas id="drawingCanvas" hidden></canvas>
-              <div class="empty" id="empty">
-                <strong>Your animation stage</strong>Add frames to this group to
-                begin.
-              </div>
-              <img id="preview" alt="Selected animation frame" hidden /><span
-                class="stage-info"
-                id="counter"
-                >0 / 0</span
-              >
-            </div>
-            <div class="controls">
-              <button id="firstBtn" title="First frame">|◀</button
-              ><button id="prevBtn">◀ Frame</button
-              ><button class="primary" id="forwardBtn">▶ Play</button
-              ><button id="backBtn">◀ Play reverse</button
-              ><button id="nextBtn">Frame ▶</button
-              ><button id="lastBtn" title="Last frame">▶|</button
-              ><label class="fps"
-                >Speed
-                <input id="fps" type="number" min="1" max="60" value="8" />
-                FPS</label
-              >
-            </div>
-            <div class="timeline-head">
-              <span>Animation sequence</span
-              ><button type="button" id="seeAllBtn">See all frames ▦</button
-              ><span id="speedLabel">8 FPS · 125 ms</span>
-            </div>
-            <input
-              class="scrub"
-              id="scrubber"
-              type="range"
-              min="0"
-              max="0"
-              value="0"
-              disabled
-            />
           </section>
           <section class="section" id="framesSection">
             <div class="side-head">
@@ -1236,6 +1412,7 @@
     </div>
     <div class="toasts" id="toasts" aria-live="polite"></div>
     <div class="ask" id="askOverlay" hidden></div>
+    <div class="ask" id="loadOverlay" hidden></div>
     <nav class="nav" aria-label="Main navigation">
       <button class="active" data-tab="stageSection">
         <span class="ico">▶</span>Stage</button
@@ -1596,10 +1773,15 @@
             return readSavedGroups();
           }
         }
+        let writeQueue = Promise.resolve();
         async function persist(g) {
           if (useLS) return writeSavedGroups();
+          const run = writeQueue.then(() =>
+            tx("readwrite", (s) => s.put(g)),
+          ); /* writes run one at a time */
+          writeQueue = run.catch(() => {});
           try {
-            await tx("readwrite", (s) => s.put(g));
+            await run;
             $("status").textContent = "Saved on this device · IndexedDB";
             return true;
           } catch (err) {
@@ -1631,7 +1813,7 @@
             return storageFail(err);
           }
         }
-        /* saves are batched (200 ms) so sliders / drawing don't rewrite the database on every event */
+        /* saves are batched (0.5 s) so sliders / drawing don't rewrite the database on every event */
         function saveGroup() {
           if (!activeId) return Promise.resolve(false);
           if (!dbPromise) {
@@ -1641,7 +1823,7 @@
             });
           }
           clearTimeout(dbTimer);
-          dbTimer = setTimeout(flushSave, 200);
+          dbTimer = setTimeout(flushSave, 500);
           return dbPromise;
         }
         async function flushSave() {
@@ -1689,6 +1871,7 @@
             .querySelectorAll(".nav button")
             .forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
           stop();
+          if (id !== "stageSection") setExpanded(false);
           window.scrollTo({ top: 0, behavior: "auto" });
           if (id === "framesSection") renderFrames();
         }
@@ -1708,19 +1891,13 @@
             : "No project selected";
           $("addImagesBtn").hidden = t !== "images";
           $("seeAllAddBtn").hidden = t !== "images";
+          $("addFolderBtn").hidden = t !== "images";
           $("addVideoBtn").hidden = t !== "video";
           $("nextDrawingBtn").hidden = !drawing;
-          $("hideBaseBtn").hidden = drawing;
-          $("hideBaseBtn").textContent =
-            (g && g.hideBase ? "👁 Show " : "🙈 Hide ") +
-            (t === "video" ? "video" : "image");
           const rs = document.documentElement.style;
           rs.setProperty("--ar", `${dims.w}/${dims.h}`);
           rs.setProperty("--arn", dims.w / dims.h);
-          $("stage").classList.toggle(
-            "drawing-stage",
-            drawing || !!(g && g.hideBase),
-          );
+          $("stage").classList.toggle("drawing-stage", drawing);
           sizeDrawingCanvas();
           if (g && g.fps) {
             $("fps").value = g.fps;
@@ -1853,7 +2030,7 @@
             $("status").textContent = `New frame ${current + 1}`;
         }
         $("drawingCanvas").addEventListener("pointerdown", (e) => {
-          if ($("drawingCanvas").hidden || timer !== null) return;
+          if (!drawing || $("drawingCanvas").hidden || timer !== null) return;
           e.preventDefault();
           isDrawing = true;
           dirty = true;
@@ -1921,21 +2098,6 @@
         };
         $("clearCanvasBtn").onclick = deleteDrawing;
         $("delFrameDrawBtn").onclick = () => $("deleteFrameBtn").click();
-        $("hideBaseBtn").onclick = () => {
-          const g = curGroup();
-          if (!g) return;
-          commitDrawing();
-          g.hideBase = !g.hideBase;
-          saveGroup();
-          setGroupMode();
-          render();
-          toast(
-            g.hideBase
-              ? "Image hidden · showing drawing on white"
-              : "Image shown",
-            "info",
-          );
-        };
         $("nextDrawingBtn").onclick = nextDrawingFrame;
         function renderGroups() {
           const box = $("groupList");
@@ -2211,7 +2373,9 @@
         function show(i, opts = {}) {
           commitDrawing();
           {
-            const on = !!curGroup() && (drawing || frames.length > 0);
+            const on =
+              !!curGroup() &&
+              drawing; /* drawing tools exist only in drawing groups */
             $("drawingCanvas").hidden = !on;
             $("onionCanvas").hidden = !on || !onionEnabled;
             $("drawToolbar").hidden = !on;
@@ -2256,12 +2420,11 @@
             el.classList.toggle("active", n === current),
           );
           {
-            const g = curGroup(),
-              sb = !!f.src && !(g && g.hideBase);
+            const sb = !!f.src;
             $("preview").hidden = !sb;
             if (sb) $("preview").src = f.src;
             $("empty").hidden = true;
-            loadDrawingFrame(current);
+            if (drawing) loadDrawingFrame(current);
             applyFilter();
           }
           if (opts.scroll) {
@@ -2326,17 +2489,19 @@
             el.className = "frame" + (i === current ? " active" : "");
             el.draggable = true;
             el.dataset.index = i;
-            const g0 = curGroup(),
-              hb = !!(g0 && g0.hideBase),
+            const hb = false,
               th = document.createElement("div");
             th.className = "thumb" + (!f.src || hb ? " white" : "");
             if (f.src && !hb) {
               const a = document.createElement("img");
+              a.loading = "lazy";
+              a.decoding = "async";
               a.src = f.src;
               th.append(a);
             }
-            if (f.draw) {
+            if (f.draw && drawing) {
               const d = document.createElement("img");
+              d.decoding = "async";
               d.src = f.draw;
               th.append(d);
             }
@@ -2416,7 +2581,68 @@
           renderFrames();
           show(current);
         }
+        const IMG_EXT =
+          /\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|tiff?|jfif|heic|heif)$/i;
+        const MAX_SIDE = 1920; /* larger images are scaled down so any number of frames stays usable */
+        function showLoader(total) {
+          const ov = $("loadOverlay");
+          ov.innerHTML = "";
+          const card = document.createElement("div");
+          card.className = "ask-card";
+          card.innerHTML =
+            '<h3>Importing images</h3><p id="ldText">Preparing…</p><div class="loadbar"><i id="ldBar"></i></div><div class="ask-actions"><button type="button" id="ldCancel">Stop &amp; keep what is loaded</button></div>';
+          ov.append(card);
+          ov.hidden = false;
+          const st = {
+            cancelled: false,
+            start(i, name) {
+              $("ldText").textContent =
+                `Loading ${i + 1} of ${total} · ${name}`;
+            },
+            done(n) {
+              $("ldBar").style.width = Math.round((n / total) * 100) + "%";
+            },
+            close() {
+              ov.hidden = true;
+              ov.innerHTML = "";
+            },
+          };
+          $("ldCancel").onclick = () => {
+            st.cancelled = true;
+            $("ldText").textContent = "Stopping…";
+          };
+          return st;
+        }
+        async function importImage(file) {
+          const url = URL.createObjectURL(file);
+          try {
+            const im = await loadImg(url);
+            const w = im.naturalWidth || im.width || 960,
+              h = im.naturalHeight || im.height || 960,
+              m = Math.max(w, h);
+            if (m <= MAX_SIDE && file.size <= 1500000)
+              return { src: await readData(file), w, h };
+            const sc = Math.min(1, MAX_SIDE / m),
+              c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(w * sc));
+            c.height = Math.max(1, Math.round(h * sc));
+            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+            const jpeg = /jpe?g/i.test(file.type || file.name);
+            return {
+              src: jpeg
+                ? c.toDataURL("image/jpeg", 0.9)
+                : c.toDataURL("image/webp", 0.92),
+              w,
+              h,
+            };
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        }
         async function addFiles(list) {
+          const all = [...list];
+          $("imageFiles").value = "";
+          $("imageFolder").value = "";
           if (drawing || curGroup()?.type === "video") {
             toast(
               drawing
@@ -2431,31 +2657,58 @@
             tab("collectionSection");
             return;
           }
-          /* sort the incoming batch by filename (natural number order) */
-          const files = [...list]
-            .filter((f) => f.type.startsWith("image/"))
+          /* no limit on how many images; the batch is sorted by filename (natural number order) */
+          const files = all
+            .filter(
+              (f) =>
+                (f.type && f.type.startsWith("image/")) || IMG_EXT.test(f.name),
+            )
             .sort((a, b) => nameCollator.compare(a.name, b.name));
+          if (!files.length) {
+            toast("No image files found in that selection.", "warn");
+            return;
+          }
+          stop();
           const wasSorted = isNameSorted(frames),
             curId = currentFrame() && currentFrame().id;
-          for (const file of files) {
-            const src = await readData(file);
-            if (!frames.length) {
-              const g = curGroup(),
-                im = await loadImg(src),
-                sc = Math.min(1, 960 / Math.max(im.width, im.height));
-              g.w = Math.round(im.width * sc);
-              g.h = Math.round(im.height * sc);
-              setGroupMode();
+          const ld = showLoader(files.length),
+            failed = [];
+          let added = 0;
+          try {
+            for (let i = 0; i < files.length; i++) {
+              if (ld.cancelled) break;
+              const file = files[i];
+              ld.start(i, file.name);
+              try {
+                const r = await importImage(file);
+                if (!frames.length) {
+                  const g = curGroup(),
+                    sc = Math.min(1, 960 / Math.max(r.w, r.h));
+                  g.w = Math.round(r.w * sc);
+                  g.h = Math.round(r.h * sc);
+                  setGroupMode();
+                }
+                frames.push({
+                  id: uid(),
+                  name: file.name,
+                  src: r.src,
+                  rotation: 0,
+                  flip: false,
+                  brightness: 100,
+                  contrast: 100,
+                });
+                added++;
+              } catch (e) {
+                failed.push(file.name);
+              }
+              ld.done(i + 1);
+              if (i % 2 === 1)
+                await new Promise((r) =>
+                  setTimeout(r, 0),
+                ); /* let the progress bar paint */
             }
-            frames.push({
-              id: uid(),
-              name: file.name,
-              src,
-              rotation: 0,
-              flip: false,
-              brightness: 100,
-              contrast: 100,
-            });
+          } finally {
+            ld.close();
           }
           /* if the group was still in name order (not manually rearranged), keep the whole group in order */
           if (wasSorted) {
@@ -2470,8 +2723,20 @@
           $("status").textContent =
             `${frames.length} frames in this group` +
             (wasSorted ? " · ordered by filename" : "");
-          $("imageFiles").value = "";
-          tab("framesSection");
+          const skipped = all.length - files.length;
+          if (added)
+            toast(
+              `Added ${added} image${added === 1 ? "" : "s"}` +
+                (ld.cancelled ? " (stopped early)" : ""),
+              "success",
+            );
+          if (failed.length || skipped)
+            toast(
+              `${failed.length + skipped} file${failed.length + skipped === 1 ? "" : "s"} skipped (not a readable image).`,
+              "warn",
+              { ms: 5000 },
+            );
+          if (added) tab("framesSection");
         }
         function readData(file) {
           return new Promise((res, rej) => {
@@ -2513,9 +2778,52 @@
           $(dir === 1 ? "forwardBtn" : "backBtn").classList.add("held");
           timer = setInterval(() => move(direction), 1000 / speed());
         }
+
+        /* ---------- top navbar: Actions dropdown + expandable preview ---------- */
+        function setActions(on) {
+          $("actionsPanel").hidden = !on;
+          $("actionsToggle").setAttribute("aria-expanded", String(on));
+          $("actCaret").textContent = on ? "▴" : "▾";
+        }
+        function setExpanded(on) {
+          document.body.classList.toggle("expanded", on);
+          $("expandBtn").setAttribute("aria-pressed", String(on));
+          $("expIco").textContent = on ? "⤡" : "⤢";
+          if (on) setActions(false);
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+        $("actionsToggle").onclick = (e) => {
+          e.stopPropagation();
+          setActions($("actionsPanel").hidden);
+        };
+        $("actionsPanel").addEventListener("click", (e) => {
+          if (e.target.closest("button, label.upload-label"))
+            setTimeout(() => setActions(false), 0);
+        });
+        document.addEventListener("click", (e) => {
+          if (
+            !$("actionsPanel").hidden &&
+            !e.target.closest("#actionsPanel, #actionsToggle")
+          )
+            setActions(false);
+        });
+        $("expandBtn").onclick = () => {
+          if (!document.body.classList.contains("expanded"))
+            tab("stageSection");
+          setExpanded(!document.body.classList.contains("expanded"));
+        };
+        $("collapseBtn").onclick = () => setExpanded(false);
+        document.addEventListener("keydown", (e) => {
+          if (e.key !== "Escape" || !$("askOverlay").hidden) return;
+          if (!$("actionsPanel").hidden) setActions(false);
+          else if (document.body.classList.contains("expanded"))
+            setExpanded(false);
+        });
         $("seeAllBtn").onclick = () => tab("framesSection");
         $("newGroupBtn").onclick = createGroup;
         $("addImagesBtn").onclick = () => $("imageFiles").click();
+        $("addFolderBtn").onclick = () => $("imageFolder").click();
+        $("imageFolder").onchange = (e) => addFiles(e.target.files);
         $("seeAllAddBtn").onclick = () => $("imageFiles").click();
         $("imageFiles").onchange = (e) => addFiles(e.target.files);
         $("addVideoBtn").onclick = () => $("videoFile").click();
@@ -2698,6 +3006,147 @@
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         };
+        const EXPORT_FORMATS = [
+          {
+            id: "mp4",
+            label: "MP4 · H.264 (works everywhere)",
+            ext: "mp4",
+            types: [
+              "video/mp4;codecs=avc1.640028",
+              "video/mp4;codecs=avc1.42E01E",
+              "video/mp4;codecs=avc1",
+              "video/mp4",
+            ],
+          },
+          {
+            id: "webm9",
+            label: "WebM · VP9 (high quality, small)",
+            ext: "webm",
+            types: ["video/webm;codecs=vp9", "video/webm;codecs=vp09"],
+          },
+          {
+            id: "webm8",
+            label: "WebM · VP8 (most compatible WebM)",
+            ext: "webm",
+            types: ["video/webm;codecs=vp8", "video/webm"],
+          },
+          {
+            id: "av1",
+            label: "WebM · AV1 (smallest files)",
+            ext: "webm",
+            types: ["video/webm;codecs=av01", "video/webm;codecs=av1"],
+          },
+        ];
+        const EXPORT_QUALITY = [
+          {
+            id: "draft",
+            label: "Draft · up to 720p · 2 Mbps",
+            bps: 2e6,
+            max: 1280,
+          },
+          {
+            id: "standard",
+            label: "Standard · up to 1080p · 6 Mbps",
+            bps: 6e6,
+            max: 1920,
+          },
+          {
+            id: "high",
+            label: "High · up to 1080p · 12 Mbps",
+            bps: 12e6,
+            max: 1920,
+          },
+          {
+            id: "ultra",
+            label: "Ultra · up to 1440p · 25 Mbps",
+            bps: 25e6,
+            max: 2560,
+          },
+        ];
+        function exportDialog() {
+          return new Promise((res) => {
+            const fmts = EXPORT_FORMATS.map((f) => ({
+              ...f,
+              mime: f.types.find((t) => MediaRecorder.isTypeSupported(t)),
+            }));
+            const first = fmts.find((f) => f.mime);
+            if (!first) {
+              toast(
+                "This browser can't record video. Try the latest Chrome, Edge or Safari.",
+                "error",
+              );
+              res(null);
+              return;
+            }
+            const ov = $("askOverlay");
+            ov.innerHTML = "";
+            const card = document.createElement("div");
+            card.className = "ask-card";
+            const h = document.createElement("h3");
+            h.textContent = "Export video";
+            const p = document.createElement("p");
+            p.textContent =
+              "Choose a format and quality. Frame rate follows your Speed (FPS) setting.";
+            card.append(h, p);
+            const mk = (label, items, sel) => {
+              const row = document.createElement("label"),
+                s = document.createElement("select");
+              row.className = "fmt-row";
+              row.append(label);
+              items.forEach((it) => {
+                const o = document.createElement("option");
+                o.value = it.id;
+                o.textContent =
+                  it.label +
+                  (it.mime === undefined || it.mime
+                    ? ""
+                    : " — not supported here");
+                o.disabled = it.mime === undefined ? false : !it.mime;
+                s.append(o);
+              });
+              s.value = sel;
+              row.append(s);
+              card.append(row);
+              return s;
+            };
+            const fs = mk("Format", fmts, first.id),
+              qs = mk("Quality", EXPORT_QUALITY, "high");
+            if (!fmts[0].mime) {
+              const n = document.createElement("div");
+              n.className = "note";
+              n.textContent =
+                "MP4 recording isn't available in this browser. Export WebM, then convert it with HandBrake, VLC or ffmpeg.";
+              card.append(n);
+            }
+            const act = document.createElement("div");
+            act.className = "ask-actions";
+            const no = document.createElement("button"),
+              yes = document.createElement("button");
+            no.textContent = "Cancel";
+            yes.textContent = "Export";
+            yes.className = "primary";
+            const done = (v) => {
+              ov.hidden = true;
+              ov.innerHTML = "";
+              document.removeEventListener("keydown", key, true);
+              res(v);
+            };
+            const key = (e) => {
+              if (e.key === "Escape") done(null);
+            };
+            no.onclick = () => done(null);
+            yes.onclick = () => {
+              const f = fmts.find((x) => x.id === fs.value),
+                q = EXPORT_QUALITY.find((x) => x.id === qs.value);
+              done({ mime: f.mime, ext: f.ext, bps: q.bps, max: q.max });
+            };
+            act.append(no, yes);
+            card.append(act);
+            ov.append(card);
+            ov.hidden = false;
+            document.addEventListener("keydown", key, true);
+          });
+        }
         async function exportAnimation() {
           commitDrawing();
           const g = groups.find((x) => x.id === activeId);
@@ -2712,21 +3161,12 @@
             );
             return;
           }
-          const mime = [
-            "video/webm;codecs=vp9",
-            "video/webm;codecs=vp8",
-            "video/webm",
-          ].find((t) => MediaRecorder.isTypeSupported(t));
-          if (!mime) {
-            toast(
-              "This browser does not support WebM video recording.",
-              "error",
-            );
-            return;
-          }
           stop();
+          const opt = await exportDialog();
+          if (!opt) return;
+          const mime = opt.mime;
           const btn = $("exportVideoBtn"),
-            oldText = btn.textContent;
+            oldHtml = btn.innerHTML;
           btn.disabled = true;
           btn.textContent = "Preparing…";
           try {
@@ -2742,7 +3182,7 @@
               height = g.h || 720;
             const mode = $("exportLayers").value;
             // Keep exports practical on phones while preserving the original aspect ratio.
-            const limit = 1920,
+            const limit = opt.max,
               scale = Math.min(1, limit / Math.max(width, height));
             width = Math.max(1, Math.round(width * scale));
             height = Math.max(1, Math.round(height * scale));
@@ -2755,7 +3195,7 @@
             const chunks = [];
             const recorder = new MediaRecorder(stream, {
               mimeType: mime,
-              videoBitsPerSecond: 8000000,
+              videoBitsPerSecond: opt.bps,
             });
             const finished = new Promise((resolve, reject) => {
               recorder.ondataavailable = (e) => {
@@ -2773,9 +3213,7 @@
                 rotation = (((frame.rotation || 0) % 360) + 360) % 360;
               const useBase =
                 !!image &&
-                (mode === "base" ||
-                  mode === "both" ||
-                  (mode === "shown" && !g.hideBase));
+                (mode === "base" || mode === "both" || mode === "shown");
               ctx.fillStyle = "#fff";
               ctx.fillRect(0, 0, width, height);
               if (useBase) ctx.clearRect(0, 0, width, height);
@@ -2798,7 +3236,12 @@
                 );
                 ctx.restore();
               }
-              if (mode !== "base" && draw) {
+              if (
+                (mode === "both" ||
+                  mode === "draw" ||
+                  (mode === "shown" && g.type === "drawing")) &&
+                draw
+              ) {
                 ctx.filter = "none";
                 ctx.drawImage(draw, 0, 0, width, height);
               }
@@ -2814,19 +3257,21 @@
               a = document.createElement("a");
             a.href = url;
             a.download =
-              (g.name.replace(/[^a-z0-9_-]/gi, "_") || "animation") + ".webm";
+              (g.name.replace(/[^a-z0-9_-]/gi, "_") || "animation") +
+              "." +
+              opt.ext;
             document.body.appendChild(a);
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 30000);
             $("status").textContent =
-              `Animation exported · ${loaded.length} frames · ${fps} FPS · WebM`;
+              `Animation exported · ${loaded.length} frames · ${fps} FPS · ${opt.ext.toUpperCase()}`;
             toast("Animation exported", "success");
           } catch (err) {
             toast("Could not export animation: " + err.message, "error");
           } finally {
             btn.disabled = false;
-            btn.textContent = oldText;
+            btn.innerHTML = oldHtml;
             updateButtons();
           }
         }

@@ -1,3363 +1,1501 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <meta name="theme-color" content="#0b1020" />
-    <title>Sprite Workshop — Animation Collection</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        --bg: #0b1020;
-        --panel: #141c31;
-        --panel2: #1b2740;
-        --line: #2c3a57;
-        --text: #edf3ff;
-        --muted: #9eacc5;
-        --accent: #54a6ff;
-        --purple: #8b7bff;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      html {
-        min-height: 100%;
-        background: var(--bg);
-      }
-      body {
-        margin: 0;
-        padding: 8px 18px calc(92px + env(safe-area-inset-bottom));
-        background: radial-gradient(ellipse at top, #182746 0, var(--bg) 58%);
-        color: var(--text);
-        font:
-          14px/1.5 system-ui,
-          sans-serif;
-      }
-      .app {
-        max-width: 1300px;
-        margin: auto;
-      }
-      header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 14px;
-        margin: 0 auto 16px;
-      }
-      h1 {
-        font-size: clamp(23px, 4vw, 32px);
-        margin: 0;
-      }
-      header p,
-      .muted,
-      .hint {
-        color: var(--muted);
-      }
-      header p {
-        margin: 4px 0;
-      }
-      .tag {
-        border: 1px solid #36577f;
-        background: #172b47;
-        color: #b9d9ff;
-        border-radius: 99px;
-        padding: 6px 10px;
-        font-size: 12px;
-        white-space: nowrap;
-      }
-      .layout {
-        display: block;
-      }
-      .panel {
-        background: rgba(20, 28, 49, 0.96);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 15px;
-        box-shadow: 0 12px 35px #0003;
-      }
-      .section {
-        display: none;
-      }
-      .section.active {
-        display: block;
-      }
-      .side-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .side h2,
-      .section-title {
-        font-size: 15px;
-        margin: 0 0 12px;
-      }
-      .group-list {
-        display: grid;
-        gap: 8px;
-        margin-top: 12px;
-      }
-      .group {
-        width: 100%;
-        text-align: left;
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .group.active {
-        border-color: var(--accent);
-        background: #1a2b47;
-      }
-      .group small {
-        color: var(--muted);
-      }
-      button,
-      .upload-label,
-      input,
-      select {
-        font: inherit;
-        color: var(--text);
-        background: var(--panel2);
-        border: 1px solid var(--line);
-        border-radius: 9px;
-        padding: 9px 11px;
-      }
-      button,
-      .upload-label {
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-      button:hover,
-      .upload-label:hover {
-        border-color: var(--accent);
-      }
-      button:disabled {
-        opacity: 0.35;
-        cursor: not-allowed;
-      }
-      .primary {
-        background: linear-gradient(135deg, #287ed8, #6555d9);
-        border: 0;
-        font-weight: 650;
-      }
-      .danger {
-        border-color: #794454;
-        color: #ffb7c5;
-      }
-      .toolbar,
-      .controls,
-      .edit-tools {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-      .toolbar input[type="file"] {
-        max-width: 220px;
-      }
-      .stage {
-        width: 100%;
-        height: clamp(260px, 48vh, 500px);
-        min-height: 260px;
-        border: 1px dashed #40516f;
-        border-radius: 13px;
-        background-color: #0a1020;
-        background-image:
-          linear-gradient(45deg, #111b2e 25%, transparent 25%),
-          linear-gradient(-45deg, #111b2e 25%, transparent 25%),
-          linear-gradient(45deg, transparent 75%, #111b2e 75%),
-          linear-gradient(-45deg, transparent 75%, #111b2e 75%);
-        background-size: 24px 24px;
-        background-position:
-          0 0,
-          0 12px,
-          12px -12px,
-          -12px 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        position: relative;
-      }
-      .stage img {
-        display: block;
-        width: auto;
-        height: auto;
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        flex: 0 1 auto;
-        transform-origin: center center;
-      }
-      .empty {
-        text-align: center;
-        color: var(--muted);
-        padding: 20px;
-      }
-      .empty strong {
-        display: block;
-        color: var(--text);
-        font-size: 18px;
-      }
-      .stage-info {
-        position: absolute;
-        right: 10px;
-        bottom: 9px;
-        background: #080d19dc;
-        border: 1px solid #34425b;
-        border-radius: 7px;
-        padding: 4px 8px;
-        font-size: 12px;
-      }
-      .controls {
-        margin: 13px 0 8px;
-      }
-      .fps {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        color: var(--muted);
-        margin-left: auto;
-      }
-      .fps input {
-        width: 70px;
-      }
-      .timeline-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        color: var(--muted);
-        font-size: 12px;
-        margin: 13px 0 5px;
-      }
-      .frames {
-        display: flex;
-        gap: 9px;
-        overflow-x: auto;
-        padding: 6px 2px 12px;
-        min-height: 112px;
-      }
-      .frames.grid-mode {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        overflow: visible;
-        padding: 10px 2px 18px;
-      }
-      .frame {
-        min-width: 0;
-        flex: 0 0 92px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        background: #0d1527;
-        padding: 5px;
-        cursor: grab;
-        text-align: center;
-        font-size: 11px;
-        color: var(--muted);
-        position: relative;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: pan-y;
-      }
-      .grid-mode .frame {
-        width: 100%;
-        min-height: 120px;
-        padding: 8px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-      }
-      .frame:active {
-        cursor: grabbing;
-      }
-      .frame.active {
-        border: 2px solid var(--accent);
-        padding: 4px;
-        color: white;
-        background: #1a2b47;
-      }
-      .grid-mode .frame.active {
-        padding: 7px;
-      }
-      .frame img {
-        width: 100%;
-        height: 62px;
-        object-fit: contain;
-        display: block;
-        margin-bottom: 4px;
-        pointer-events: none;
-      }
-      .grid-mode .frame img {
-        height: clamp(75px, 18vw, 170px);
-        margin: 0;
-      }
-      .frame.dragging {
-        opacity: 0.35;
-      }
-      .frame.over {
-        border: 2px dashed #8ac5ff;
-      }
-      .frame .fname {
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .scrub {
-        width: 100%;
-        accent-color: var(--accent);
-      }
-      .edit-panel {
-        padding-top: 4px;
-      }
-      .edit-tools label {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        color: var(--muted);
-        font-size: 12px;
-      }
-      .edit-tools input[type="range"] {
-        width: 90px;
-        padding: 0;
-      }
-      .edit-tools input[type="text"] {
-        width: min(220px, 55vw);
-      }
-      .bottom {
-        display: flex;
-        justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
-        color: var(--muted);
-        font-size: 12px;
-        margin-top: 12px;
-      }
-      .hint {
-        font-size: 12px;
-        margin: 8px 0 0;
-      }
-      .empty-library {
-        color: var(--muted);
-        font-size: 13px;
-        padding: 10px 0;
-      }
-      .nav {
-        position: fixed;
-        z-index: 50;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-        background: #0a1020f2;
-        border-top: 1px solid #30405f;
-        backdrop-filter: blur(14px);
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-      }
-      .nav button {
-        flex: 1;
-        max-width: 220px;
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--muted);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        padding: 7px 5px;
-        font-size: 11px;
-      }
-      .nav button .ico {
-        font-size: 19px;
-        line-height: 1.2;
-      }
-      .nav button.active {
-        background: #1a2b47;
-        border-color: #36577f;
-        color: #fff;
-      }
-      .collection-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 14px;
-      }
-      .see-all {
-        font-weight: 650;
-      }
-      .frame-count {
-        color: var(--muted);
-        font-size: 12px;
-      }
-      .project-name {
-        margin-top: 7px;
-        color: #b9d9ff;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.02em;
-      }
-      .draw-toolbar {
-        margin: 0 0 12px;
-      }
-      .draw-tools {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .draw-tools label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--muted);
-        font-size: 12px;
-      }
-      .draw-tools input[type="range"] {
-        width: 100px;
-        padding: 0;
-      }
-      .draw-tools input[type="color"] {
-        width: 42px;
-        height: 38px;
-        padding: 3px;
-      }
-      .draw-tools button {
-        font-size: 12px;
-      }
-      .draw-tools .active-tool {
-        border-color: var(--accent);
-        background: #1a2b47;
-      }
-      .palette {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-top: 9px;
-      }
-      .palette button {
-        width: 27px;
-        height: 27px;
-        padding: 0;
-        border-radius: 50%;
-        background: var(--swatch);
-        border: 2px solid #8290aa;
-        box-shadow: 0 0 0 2px #0b1020 inset;
-      }
-      .stage canvas {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        touch-action: none;
-      }
-      .stage.drawing-stage {
-        background: #fff;
-        background-image: none;
-        border: 1px solid #d7dce5;
-      }
-      .stage #onionCanvas {
-        pointer-events: none;
-        opacity: 0.32;
-        z-index: 1;
-      }
-      .stage #drawingCanvas {
-        cursor: crosshair;
-        z-index: 2;
-      }
-      .edit-preview {
-        height: clamp(150px, 28vh, 260px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #0a1020;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        margin: 0 0 14px;
-        color: var(--muted);
-        overflow: hidden;
-      }
-      .edit-preview img {
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-      }
-      @media (max-width: 700px) {
-        .draw-tools {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .draw-tools button {
-          width: 100%;
-          padding: 10px 5px;
-        }
-        .draw-tools label {
-          min-width: 0;
-        }
-        .draw-tools input[type="range"] {
-          width: 100%;
-        }
-        .palette {
-          gap: 10px;
-        }
-        .edit-preview {
-          height: 190px;
-        }
-      }
-      @media (min-width: 900px) {
-        .frames.grid-mode {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-        .grid-mode .frame img {
-          height: 170px;
-        }
-      }
-      @media (max-width: 600px) {
-        body {
-          padding: 11px 11px calc(88px + env(safe-area-inset-bottom));
-        }
-        .panel {
-          padding: 12px;
-          border-radius: 13px;
-        }
-        header {
-          align-items: flex-start;
-        }
-        header .tag {
-          font-size: 10px;
-          padding: 5px 7px;
-        }
-        .stage {
-          height: clamp(230px, 42vh, 390px);
-          min-height: 230px;
-        }
-        .toolbar input[type="file"] {
-          max-width: 100%;
-        }
-        .fps {
-          margin-left: 0;
-        }
-        .controls button {
-          padding: 9px;
-        }
-        .frames.grid-mode {
-          gap: 8px;
-        }
-        .grid-mode .frame {
-          min-height: 110px;
-          padding: 6px;
-        }
-        .grid-mode .frame.active {
-          padding: 5px;
-        }
-        .grid-mode .frame img {
-          height: clamp(65px, 21vw, 110px);
-        }
-        .edit-tools {
-          align-items: flex-start;
-        }
-        .edit-tools label {
-          flex-wrap: wrap;
-        }
-        .nav {
-          gap: 3px;
-          padding-left: 6px;
-          padding-right: 6px;
-        }
-      }
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1020" />
+<title>Sprite Workshop — Animation Collection</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--panel2:#1b2740;--line:#2c3a57;--text:#edf3ff;--muted:#9eacc5;--accent:#54a6ff;--purple:#8b7bff}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{margin:0;padding:8px 18px calc(92px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#182746 0,var(--bg) 58%);color:var(--text);font:14px/1.5 system-ui,sans-serif}
+.app{max-width:1300px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 auto 16px}
+h1{font-size:clamp(23px,4vw,32px);margin:0}
+header p,.muted,.hint{color:var(--muted)}
+header p{margin:4px 0}
+.tag{border:1px solid #36577f;background:#172b47;color:#b9d9ff;border-radius:99px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.layout{display:block}
+.panel{background:rgba(20,28,49,.96);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 12px 35px #0003}
+.section{display:none}
+.section.active{display:block}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side h2,.section-title{font-size:15px;margin:0 0 12px}
+.group-list{display:grid;gap:8px;margin-top:12px}
+.group{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px}
+.group.active{border-color:var(--accent);background:#1a2b47}
+.group small{color:var(--muted)}
+button,.upload-label,input,select{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+button,.upload-label{cursor:pointer;touch-action:manipulation}
+button:hover,.upload-label:hover{border-color:var(--accent)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.primary{background:linear-gradient(135deg,#287ed8,#6555d9);border:0;font-weight:650}
+.danger{border-color:#794454;color:#ffb7c5}
+.toolbar,.controls,.edit-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.toolbar input[type="file"]{max-width:220px}
+.stage{width:100%;height:clamp(260px,48vh,500px);min-height:260px;border:1px dashed #40516f;border-radius:13px;background-color:#0a1020;background-image:linear-gradient(45deg,#111b2e 25%,transparent 25%),linear-gradient(-45deg,#111b2e 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#111b2e 75%),linear-gradient(-45deg,transparent 75%,#111b2e 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.stage img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;flex:0 1 auto;transform-origin:center center}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.empty strong{display:block;color:var(--text);font-size:18px}
+.stage-info{position:absolute;right:10px;bottom:9px;background:#080d19dc;border:1px solid #34425b;border-radius:7px;padding:4px 8px;font-size:12px}
+.controls{margin:13px 0 8px}
+.fps{display:flex;align-items:center;gap:7px;color:var(--muted);margin-left:auto}
+.fps input{width:70px}
+.timeline-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:13px 0 5px}
+.frames{display:flex;gap:9px;overflow-x:auto;padding:6px 2px 12px;min-height:112px}
+.frames.grid-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;overflow:visible;padding:10px 2px 18px}
+.frame{min-width:0;flex:0 0 92px;border:1px solid var(--line);border-radius:10px;background:#0d1527;padding:5px;cursor:grab;text-align:center;font-size:11px;color:var(--muted);position:relative;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.grid-mode .frame{width:100%;min-height:120px;padding:8px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.frame:active{cursor:grabbing}
+.frame.active{border:2px solid var(--accent);padding:4px;color:white;background:#1a2b47}
+.grid-mode .frame.active{padding:7px}
+.frame img{width:100%;height:62px;object-fit:contain;display:block;margin-bottom:4px;pointer-events:none}
+.grid-mode .frame img{height:clamp(75px,18vw,170px);margin:0}
+.frame.dragging{opacity:.35}
+.frame.over{border:2px dashed #8ac5ff}
+.frame .fname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scrub{width:100%;accent-color:var(--accent)}
+.edit-panel{padding-top:4px}
+.edit-tools label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.edit-tools input[type="range"]{width:90px;padding:0}
+.edit-tools input[type="text"]{width:min(220px,55vw)}
+.bottom{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}
+.hint{font-size:12px;margin:8px 0 0}
+.empty-library{color:var(--muted);font-size:13px;padding:10px 0}
+.nav{position:fixed;z-index:50;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#0a1020f2;border-top:1px solid #30405f;backdrop-filter:blur(14px);display:flex;justify-content:center;gap:8px}
+.nav button{flex:1;max-width:220px;border:1px solid transparent;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:7px 5px;font-size:11px}
+.nav button .ico{font-size:19px;line-height:1.2}
+.nav button.active{background:#1a2b47;border-color:#36577f;color:#fff}
+.collection-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.see-all{font-weight:650}
+.frame-count{color:var(--muted);font-size:12px}
+.project-name{margin-top:7px;color:#b9d9ff;font-size:13px;font-weight:700;letter-spacing:.02em}
+.draw-toolbar{margin:0 0 12px}
+.draw-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.draw-tools label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.draw-tools input[type="range"]{width:100px;padding:0}
+.draw-tools input[type="color"]{width:42px;height:38px;padding:3px}
+.draw-tools button{font-size:12px}
+.draw-tools .active-tool{border-color:var(--accent);background:#1a2b47}
+.palette{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.palette button{width:27px;height:27px;padding:0;border-radius:50%;background:var(--swatch);border:2px solid #8290aa;box-shadow:0 0 0 2px #0b1020 inset}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.stage.drawing-stage{background:#fff;background-image:none;border:1px solid #d7dce5}
+.stage #onionCanvas{pointer-events:none;opacity:.32;z-index:1}
+.stage #drawingCanvas{cursor:crosshair;z-index:2}
+.edit-preview{height:clamp(150px,28vh,260px);display:flex;align-items:center;justify-content:center;background:#0a1020;border:1px solid var(--line);border-radius:12px;margin:0 0 14px;color:var(--muted);overflow:hidden}
+.edit-preview img{max-width:100%;max-height:100%;object-fit:contain}
+@media (max-width:700px){
+.draw-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.draw-tools button{width:100%;padding:10px 5px}
+.draw-tools label{min-width:0}
+.draw-tools input[type="range"]{width:100%}
+.palette{gap:10px}
+.edit-preview{height:190px}}
+@media (min-width:900px){
+.frames.grid-mode{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-mode .frame img{height:170px}}
+@media (max-width:600px){
+body{padding:11px 11px calc(88px + env(safe-area-inset-bottom))}
+.panel{padding:12px;border-radius:13px}
+header{align-items:flex-start}
+header .tag{font-size:10px;padding:5px 7px}
+.stage{height:clamp(230px,42vh,390px);min-height:230px}
+.toolbar input[type="file"]{max-width:100%}
+.fps{margin-left:0}
+.controls button{padding:9px}
+.frames.grid-mode{gap:8px}
+.grid-mode .frame{min-height:110px;padding:6px}
+.grid-mode .frame.active{padding:5px}
+.grid-mode .frame img{height:clamp(65px,21vw,110px)}
+.edit-tools{align-items:flex-start}
+.edit-tools label{flex-wrap:wrap}
+.nav{gap:3px;padding-left:6px;padding-right:6px}}
 
-      /* Mobile-first refinements */
-      @media (max-width: 700px) {
-        body {
-          padding: 10px 10px calc(86px + env(safe-area-inset-bottom));
-        }
-        .app {
-          width: 100%;
-          max-width: 100%;
-        }
-        header {
-          gap: 8px;
-          align-items: flex-start;
-          margin-bottom: 12px;
-        }
-        header h1 {
-          font-size: clamp(21px, 6vw, 28px);
-          line-height: 1.15;
-        }
-        header p {
-          font-size: 12px;
-          max-width: 34ch;
-        }
-        header .tag {
-          white-space: normal;
-          text-align: center;
-          max-width: 112px;
-          line-height: 1.25;
-        }
-        .panel {
-          padding: 11px;
-          border-radius: 13px;
-          min-width: 0;
-        }
-        .toolbar {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 7px;
-        }
-        .toolbar button,
-        .toolbar .upload-label {
-          width: 100%;
-          min-width: 0;
-          text-align: center;
-          padding: 10px 7px;
-          font-size: 12px;
-        }
-        .toolbar input[type="file"] {
-          display: none;
-        }
-        .stage {
-          height: clamp(220px, 42svh, 390px);
-          min-height: 220px;
-          width: 100%;
-        }
-        .stage img {
-          max-width: 96%;
-          max-height: 96%;
-          object-fit: contain;
-        }
-        .controls {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 7px;
-          margin: 10px 0;
-        }
-        .controls button {
-          width: 100%;
-          min-width: 0;
-          padding: 10px 4px;
-          font-size: 12px;
-          white-space: normal;
-        }
-        .fps {
-          grid-column: 1/-1;
-          justify-content: center;
-          margin: 0;
-          padding: 7px;
-          background: #0d1527;
-          border: 1px solid var(--line);
-          border-radius: 9px;
-        }
-        .fps input {
-          width: 72px;
-        }
-        .timeline-head {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: space-between;
-          font-size: 11px;
-        }
-        .timeline-head span:first-child {
-          flex: 1 1 100%;
-        }
-        .timeline-head button {
-          padding: 8px 10px;
-        }
-        .frames.grid-mode {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 7px;
-        }
-        .grid-mode .frame {
-          min-height: 0;
-          padding: 5px;
-          gap: 4px;
-          overflow: hidden;
-        }
-        .grid-mode .frame.active {
-          padding: 4px;
-        }
-        .grid-mode .frame img {
-          height: clamp(58px, 20vw, 112px);
-          width: 100%;
-        }
-        .frame .fname {
-          font-size: 10px;
-        }
-        .edit-tools {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 8px;
-        }
-        .edit-tools label {
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          align-items: stretch;
-          gap: 4px;
-          font-size: 11px;
-        }
-        .edit-tools input[type="text"],
-        .edit-tools input[type="range"] {
-          width: 100%;
-          max-width: 100%;
-        }
-        .edit-tools button,
-        .edit-tools .upload-label {
-          width: 100%;
-          min-width: 0;
-          text-align: center;
-          font-size: 12px;
-          padding: 10px 6px;
-        }
-        .group-list {
-          grid-template-columns: 1fr;
-        }
-        .group {
-          min-width: 0;
-        }
-        .collection-actions {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .collection-actions button {
-          min-width: 0;
-          font-size: 12px;
-          padding: 10px 6px;
-        }
-        .bottom {
-          font-size: 10px;
-        }
-        .nav {
-          justify-content: space-around;
-          gap: 3px;
-          padding: 6px 5px calc(6px + env(safe-area-inset-bottom));
-        }
-        .nav button {
-          min-width: 0;
-          max-width: none;
-          padding: 6px 2px;
-          font-size: 10px;
-        }
-        .nav button .ico {
-          font-size: 18px;
-        }
-      }
-      @media (max-width: 360px) {
-        body {
-          padding-left: 7px;
-          padding-right: 7px;
-        }
-        .panel {
-          padding: 9px;
-        }
-        .grid-mode .frame img {
-          height: 58px;
-        }
-        .grid-mode .frame {
-          padding: 4px;
-        }
-        .controls button {
-          font-size: 11px;
-        }
-        .nav button {
-          font-size: 9px;
-        }
-      }
-      @media (orientation: landscape) and (max-height: 500px) {
-        .stage {
-          height: 58svh;
-          min-height: 170px;
-        }
-        body {
-          padding-bottom: 78px;
-        }
-      }
+/* Mobile-first refinements */
+@media (max-width:700px){
+body{padding:10px 10px calc(86px + env(safe-area-inset-bottom))}
+.app{width:100%;max-width:100%}
+header{gap:8px;align-items:flex-start;margin-bottom:12px}
+header h1{font-size:clamp(21px,6vw,28px);line-height:1.15}
+header p{font-size:12px;max-width:34ch}
+header .tag{white-space:normal;text-align:center;max-width:112px;line-height:1.25}
+.panel{padding:11px;border-radius:13px;min-width:0}
+.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.toolbar button,.toolbar .upload-label{width:100%;min-width:0;text-align:center;padding:10px 7px;font-size:12px}
+.toolbar input[type="file"]{display:none}
+.stage{height:clamp(220px,42svh,390px);min-height:220px;width:100%}
+.stage img{max-width:96%;max-height:96%;object-fit:contain}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.controls button{width:100%;min-width:0;padding:10px 4px;font-size:12px;white-space:normal}
+.fps{grid-column:1/-1;justify-content:center;margin:0;padding:7px;background:#0d1527;border:1px solid var(--line);border-radius:9px}
+.fps input{width:72px}
+.timeline-head{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:11px}
+.timeline-head span:first-child{flex:1 1 100%}
+.timeline-head button{padding:8px 10px}
+.frames.grid-mode{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.grid-mode .frame{min-height:0;padding:5px;gap:4px;overflow:hidden}
+.grid-mode .frame.active{padding:4px}
+.grid-mode .frame img{height:clamp(58px,20vw,112px);width:100%}
+.frame .fname{font-size:10px}
+.edit-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.edit-tools label{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:11px}
+.edit-tools input[type="text"],.edit-tools input[type="range"]{width:100%;max-width:100%}
+.edit-tools button,.edit-tools .upload-label{width:100%;min-width:0;text-align:center;font-size:12px;padding:10px 6px}
+.group-list{grid-template-columns:1fr}
+.group{min-width:0}
+.collection-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.collection-actions button{min-width:0;font-size:12px;padding:10px 6px}
+.bottom{font-size:10px}
+.nav{justify-content:space-around;gap:3px;padding:6px 5px calc(6px + env(safe-area-inset-bottom))}
+.nav button{min-width:0;max-width:none;padding:6px 2px;font-size:10px}
+.nav button .ico{font-size:18px}}
+@media (max-width:360px){
+body{padding-left:7px;padding-right:7px}
+.panel{padding:9px}
+.grid-mode .frame img{height:58px}
+.grid-mode .frame{padding:4px}
+.controls button{font-size:11px}
+.nav button{font-size:9px}}
+@media (orientation:landscape) and (max-height:500px){
+.stage{height:58svh;min-height:170px}
+body{padding-bottom:78px}}
 
-      /* Dedicated drawing workspace */
-      .stage.drawing-stage .stage-info {
-        background: #ffffffd9;
-        color: #334155;
-        border-color: #cbd5e1;
-      }
-      .stage.drawing-stage #empty {
-        color: #64748b;
-      }
-      .stage.drawing-stage #empty strong {
-        color: #334155;
-      }
-      .draw-toolbar {
-        background: #101a2d;
-        border: 1px solid #2c3a57;
-        border-radius: 12px;
-        padding: 12px;
-      }
-      .image-workspace .stage {
-        background-color: #0a1020;
-      }
+/* Dedicated drawing workspace */
+.stage.drawing-stage .stage-info{background:#ffffffd9;color:#334155;border-color:#cbd5e1}
+.stage.drawing-stage #empty{color:#64748b}
+.stage.drawing-stage #empty strong{color:#334155}
+.draw-toolbar{background:#101a2d;border:1px solid #2c3a57;border-radius:12px;padding:12px}
+.image-workspace .stage{background-color:#0a1020}
 
-      /* fixes */
-      [hidden] {
-        display: none !important;
-      }
-      .stage #onionCanvas {
-        z-index: 3;
-        mix-blend-mode: multiply;
-        opacity: 0.4;
-      }
-      .stage.drawing-stage {
-        height: auto;
-        min-height: 0;
-        aspect-ratio: 4/3;
-        width: min(100%, calc(62vh * 4 / 3));
-        margin: 0 auto;
-      }
+/* fixes */
+[hidden]{display:none !important}
+.stage #onionCanvas{z-index:3;mix-blend-mode:multiply;opacity:.4}
+.stage.drawing-stage{height:auto;min-height:0;aspect-ratio:4/3;width:min(100%,calc(62vh * 4 / 3));margin:0 auto}
 
-      /* v4 */
-      :root {
-        --ar: 4/3;
-        --arn: 1.3333;
-      }
-      #stage {
-        height: auto;
-        min-height: 0;
-        aspect-ratio: var(--ar);
-        width: min(100%, calc(70vh * var(--arn)));
-        margin: 0 auto;
-      }
-      #preview {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        max-width: none;
-        max-height: none;
-        object-fit: contain;
-        pointer-events: none;
-      }
-      .stage #onionCanvas {
-        mix-blend-mode: normal;
-        opacity: 0.5;
-      }
-      .thumb {
-        position: relative;
-        pointer-events: none;
-        width: min(100%, calc(170px * var(--arn)));
-        aspect-ratio: var(--ar);
-        margin: 0 auto 4px;
-        background: #0a1020;
-        overflow: hidden;
-        border-radius: 6px;
-      }
-      .thumb.white {
-        background: #fff;
-      }
-      .frames .frame .thumb img {
-        position: absolute;
-        inset: 0;
-        width: 100% !important;
-        height: 100% !important;
-        margin: 0 !important;
-        object-fit: contain;
-      }
-      .toasts {
-        position: fixed;
-        z-index: 90;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: calc(84px + env(safe-area-inset-bottom));
-        display: grid;
-        gap: 8px;
-        width: min(92vw, 420px);
-        pointer-events: none;
-      }
-      .toast {
-        pointer-events: auto;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        background: #0f1a30;
-        border: 1px solid #36577f;
-        border-left: 4px solid var(--accent);
-        border-radius: 10px;
-        padding: 10px 12px;
-        box-shadow: 0 10px 30px #0008;
-        animation: tin 0.18s ease-out;
-      }
-      .toast.success {
-        border-left-color: #2ecc71;
-      }
-      .toast.error {
-        border-left-color: #ff6b81;
-      }
-      .toast.warn {
-        border-left-color: #f1c40f;
-      }
-      .toast button {
-        padding: 5px 10px;
-        font-size: 12px;
-        white-space: nowrap;
-      }
-      @keyframes tin {
-        from {
-          opacity: 0;
-          transform: translateY(8px);
-        }
-      }
-      .ask {
-        position: fixed;
-        inset: 0;
-        z-index: 100;
-        background: #050912b8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-      }
-      .ask-card {
-        width: min(100%, 460px);
-        background: var(--panel);
-        border: 1px solid #36577f;
-        border-radius: 16px;
-        padding: 18px;
-        box-shadow: 0 20px 60px #000a;
-      }
-      .ask-card h3 {
-        margin: 0 0 6px;
-        font-size: 17px;
-      }
-      .ask-card p {
-        margin: 0 0 12px;
-        color: var(--muted);
-      }
-      .ask-card > input {
-        width: 100%;
-        margin-bottom: 12px;
-      }
-      .choices {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        margin-bottom: 14px;
-      }
-      .choice {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 2px;
-        padding: 12px 6px;
-        text-align: center;
-      }
-      .choice .ico {
-        font-size: 24px;
-      }
-      .choice small {
-        color: var(--muted);
-        font-size: 11px;
-        line-height: 1.25;
-      }
-      .choice.on {
-        border-color: var(--accent);
-        background: #1a2b47;
-        box-shadow: 0 0 0 1px var(--accent);
-      }
-      .ask-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
-      }
+/* v4 */
+:root{--ar:4/3;--arn:1.3333}
+#stage{height:auto;min-height:0;aspect-ratio:var(--ar);width:min(100%,calc(70vh * var(--arn)));margin:0 auto}
+#preview{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;pointer-events:none}
+.stage #onionCanvas{mix-blend-mode:normal;opacity:.5}
+.thumb{position:relative;pointer-events:none;width:min(100%,calc(170px * var(--arn)));aspect-ratio:var(--ar);margin:0 auto 4px;background:#0a1020;overflow:hidden;border-radius:6px}
+.thumb.white{background:#fff}
+.frames .frame .thumb img{position:absolute;inset:0;width:100% !important;height:100% !important;margin:0 !important;object-fit:contain}
+.toasts{position:fixed;z-index:90;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0f1a30;border:1px solid #36577f;border-left:4px solid var(--accent);border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px #0008;animation:tin .18s ease-out}
+.toast.success{border-left-color:#2ecc71}
+.toast.error{border-left-color:#ff6b81}
+.toast.warn{border-left-color:#f1c40f}
+.toast button{padding:5px 10px;font-size:12px;white-space:nowrap}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.ask{position:fixed;inset:0;z-index:100;background:#050912b8;display:flex;align-items:center;justify-content:center;padding:16px}
+.ask-card{width:min(100%,460px);background:var(--panel);border:1px solid #36577f;border-radius:16px;padding:18px;box-shadow:0 20px 60px #000a}
+.ask-card h3{margin:0 0 6px;font-size:17px}
+.ask-card p{margin:0 0 12px;color:var(--muted)}
+.ask-card > input{width:100%;margin-bottom:12px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.choice{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;text-align:center}
+.choice .ico{font-size:24px}
+.choice small{color:var(--muted);font-size:11px;line-height:1.25}
+.choice.on{border-color:var(--accent);background:#1a2b47;box-shadow:0 0 0 1px var(--accent)}
+.ask-actions{display:flex;justify-content:flex-end;gap:8px}
 
-      /* v6: top navbar, actions dropdown, expandable preview, loaders */
-      body {
-        padding-top: 8px;
-      }
-      .topbar {
-        position: sticky;
-        top: 0;
-        z-index: 55;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 10px;
-        margin: 0 0 10px;
-        background: rgba(14, 21, 40, 0.96);
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        backdrop-filter: blur(12px);
-        box-shadow: 0 8px 24px #0004;
-      }
-      .brand {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        flex: 1;
-      }
-      .brand strong {
-        font-size: 16px;
-        line-height: 1.2;
-      }
-      .topbar .project-name {
-        margin: 0;
-        font-size: 11px;
-        font-weight: 600;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .top-actions {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex: 0 0 auto;
-      }
-      .top-actions button {
-        padding: 8px 11px;
-        font-size: 13px;
-        white-space: nowrap;
-      }
-      #actionsToggle[aria-expanded="true"],
-      #expandBtn[aria-pressed="true"] {
-        border-color: var(--accent);
-        background: #1a2b47;
-      }
-      .actions-panel {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: calc(100% + 8px);
-        background: rgba(20, 28, 49, 0.98);
-        border: 1px solid #36577f;
-        border-radius: 14px;
-        padding: 12px;
-        box-shadow: 0 18px 50px #000a;
-        max-height: 72vh;
-        overflow: auto;
-      }
-      .actions-panel .toolbar {
-        margin: 0 0 10px;
-      }
-      .actions-panel .tag {
-        display: inline-block;
-      }
-      .ws-bar {
-        display: none;
-      }
-      body.expanded {
-        overflow: hidden;
-      }
-      body.expanded #workspace {
-        position: fixed;
-        inset: 0;
-        z-index: 70;
-        background: radial-gradient(ellipse at top, #182746 0, var(--bg) 58%);
-        padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
-        overflow: auto;
-      }
-      body.expanded .ws-bar {
-        display: flex;
-        justify-content: flex-end;
-        margin-bottom: 8px;
-      }
-      body.expanded #stage {
-        width: min(100%, calc((100vh - 220px) * var(--arn)));
-      }
-      @supports (height: 100dvh) {
-        body.expanded #stage {
-          width: min(100%, calc((100dvh - 220px) * var(--arn)));
-        }
-      }
-      .loadbar {
-        height: 10px;
-        border-radius: 99px;
-        background: #0d1527;
-        border: 1px solid var(--line);
-        overflow: hidden;
-        margin: 6px 0 14px;
-      }
-      .loadbar i {
-        display: block;
-        height: 100%;
-        width: 0;
-        background: linear-gradient(90deg, #287ed8, #6555d9);
-        transition: width 0.15s;
-      }
-      .fmt-row {
-        display: grid;
-        gap: 4px;
-        margin-bottom: 12px;
-        color: var(--muted);
-        font-size: 12px;
-      }
-      .fmt-row select {
-        width: 100%;
-      }
-      .ask-card .note {
-        font-size: 12px;
-        color: var(--muted);
-        margin: -4px 0 12px;
-      }
-      @media (max-width: 560px) {
-        .lbl {
-          display: none;
-        }
-        .top-actions button {
-          padding: 8px 10px;
-        }
-      }
-      @media (max-width: 700px) {
-        body {
-          padding-top: 8px;
-        }
-        .topbar {
-          padding: 7px 8px;
-          gap: 8px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="app">
-      <nav class="topbar" id="topbar" aria-label="Top bar">
-        <div class="brand">
-          <strong>Sprite Workshop</strong
-          ><span id="projectName" class="project-name"
-            >No project selected</span
-          >
-        </div>
-        <div class="top-actions">
-          <button
-            id="actionsToggle"
-            aria-expanded="false"
-            aria-controls="actionsPanel"
-            title="Actions"
-          >
-            ⚙<span class="lbl"> Actions</span> <span id="actCaret">▾</span>
-          </button>
-          <button class="primary" id="exportVideoBtn" title="Export video">
-            🎬<span class="lbl"> Export video</span>
-          </button>
-          <button id="expandBtn" aria-pressed="false" title="Expand preview">
-            <span id="expIco">⤢</span><span class="lbl"> Expand</span>
-          </button>
-        </div>
-        <div class="actions-panel" id="actionsPanel" hidden>
-          <div class="toolbar" id="imageToolbar">
-            <button class="primary" id="addImagesBtn">
-              ＋ Add image frames</button
-            ><button id="addFolderBtn" hidden>📁 Add folder</button
-            ><button class="primary" id="addVideoBtn" hidden>
-              ＋ Add video</button
-            ><input id="videoFile" type="file" accept="video/*" hidden /><input
-              id="imageFiles"
-              type="file"
-              accept="image/*"
-              multiple
-              hidden
-            /><input
-              id="imageFolder"
-              type="file"
-              webkitdirectory
-              multiple
-              hidden
-            /><button id="exportBtn">Export project JSON</button
-            ><label class="fps" style="margin-left: 0"
-              >Export layers
-              <select id="exportLayers">
-                <option value="shown">As shown on stage</option>
-                <option value="both">Image/video + drawing</option>
-                <option value="draw">Drawing only (white)</option>
-                <option value="base">Image/video only</option>
-              </select></label
-            ><label class="upload-label" for="importProject">Import group</label
-            ><input
-              id="importProject"
-              type="file"
-              accept="application/json,.json"
-              hidden
-            />
-          </div>
-          <span class="tag">Private · Saved on this device</span>
-        </div>
-      </nav>
-      <div class="layout">
-        <main class="panel">
-          <section class="section active image-workspace" id="stageSection">
-            <div id="workspace">
-              <div class="ws-bar">
-                <button id="collapseBtn">⤡ Exit full view</button>
-              </div>
-              <div class="draw-toolbar" id="drawToolbar" hidden>
-                <div class="draw-tools">
-                  <label
-                    >Pen size
-                    <input
-                      id="penSize"
-                      type="range"
-                      min="1"
-                      max="40"
-                      value="5"
-                    /><span id="penSizeValue">5 px</span></label
-                  >
-                  <label
-                    >Colour <input id="penColor" type="color" value="#172033"
-                  /></label>
-                  <button type="button" id="eraserBtn">⌫ Eraser</button>
-                  <button type="button" id="penBtn" class="active-tool">
-                    ✎ Pen
-                  </button>
-                  <button type="button" id="onionBtn" aria-pressed="true">
-                    ◉ Onion on
-                  </button>
-                  <button type="button" id="clearCanvasBtn" class="danger">
-                    🗑 Delete drawing</button
-                  ><button type="button" id="delFrameDrawBtn" class="danger">
-                    Delete frame
-                  </button>
-                  <button type="button" id="nextDrawingBtn">
-                    ＋ New frame
-                  </button>
-                </div>
-                <div
-                  class="palette"
-                  id="colorPalette"
-                  aria-label="Quick colours"
-                >
-                  <button
-                    type="button"
-                    data-color="#172033"
-                    style="--swatch: #172033"
-                    aria-label="Dark"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#ffffff"
-                    style="--swatch: #ffffff"
-                    aria-label="White"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#e74c3c"
-                    style="--swatch: #e74c3c"
-                    aria-label="Red"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#f39c12"
-                    style="--swatch: #f39c12"
-                    aria-label="Orange"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#f1c40f"
-                    style="--swatch: #f1c40f"
-                    aria-label="Yellow"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#2ecc71"
-                    style="--swatch: #2ecc71"
-                    aria-label="Green"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#3498db"
-                    style="--swatch: #3498db"
-                    aria-label="Blue"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#8e44ad"
-                    style="--swatch: #8e44ad"
-                    aria-label="Purple"
-                  ></button
-                  ><button
-                    type="button"
-                    data-color="#ff69b4"
-                    style="--swatch: #ff69b4"
-                    aria-label="Pink"
-                  ></button>
-                </div>
-              </div>
-              <div class="stage" id="stage">
-                <canvas id="onionCanvas" hidden></canvas
-                ><canvas id="drawingCanvas" hidden></canvas>
-                <div class="empty" id="empty">
-                  <strong>Your animation stage</strong>Add frames to this group
-                  to begin.
-                </div>
-                <img id="preview" alt="Selected animation frame" hidden /><span
-                  class="stage-info"
-                  id="counter"
-                  >0 / 0</span
-                >
-              </div>
-              <div class="controls">
-                <button id="firstBtn" title="First frame">|◀</button
-                ><button id="prevBtn">◀ Frame</button
-                ><button class="primary" id="forwardBtn">▶ Play</button
-                ><button id="backBtn">◀ Play reverse</button
-                ><button id="nextBtn">Frame ▶</button
-                ><button id="lastBtn" title="Last frame">▶|</button
-                ><label class="fps"
-                  >Speed
-                  <input id="fps" type="number" min="1" max="60" value="8" />
-                  FPS</label
-                >
-              </div>
-              <div class="timeline-head">
-                <span>Animation sequence</span
-                ><button type="button" id="seeAllBtn">See all frames ▦</button
-                ><span id="speedLabel">8 FPS · 125 ms</span>
-              </div>
-              <input
-                class="scrub"
-                id="scrubber"
-                type="range"
-                min="0"
-                max="0"
-                value="0"
-                disabled
-              />
-            </div>
-          </section>
-          <section class="section" id="framesSection">
-            <div class="side-head">
-              <div>
-                <h2 class="section-title">All frames</h2>
-                <div class="frame-count" id="allCount">
-                  0 images · Drag to rearrange
-                </div>
-              </div>
-              <button class="primary" id="seeAllAddBtn">＋ Add images</button>
-            </div>
-            <div class="frames grid-mode" id="frames"></div>
-            <p class="hint">
-              Drag any image to a new position. Tap an image to select it for
-              preview and editing.
-            </p>
-          </section>
-          <section class="section" id="editSection">
-            <h2 class="section-title">Edit selected frame</h2>
-            <div class="edit-preview">
-              <img id="editPreview" alt="Selected frame" hidden /><span
-                id="editPreviewEmpty"
-                >No frame selected</span
-              >
-            </div>
-            <div class="edit-tools">
-              <label
-                >Frame name
-                <input
-                  id="frameName"
-                  type="text"
-                  placeholder="Frame name" /></label
-              ><button id="applyNameBtn">Save name</button
-              ><button id="rotateBtn">↻ Rotate</button
-              ><button id="flipBtn">↔ Flip</button
-              ><label
-                >Brightness
-                <input
-                  id="brightness"
-                  type="range"
-                  min="50"
-                  max="150"
-                  value="100" /></label
-              ><label
-                >Contrast
-                <input
-                  id="contrast"
-                  type="range"
-                  min="50"
-                  max="150"
-                  value="100" /></label
-              ><button id="resetEditBtn">Reset edits</button
-              ><button id="duplicateBtn">Duplicate</button
-              ><button id="deleteFrameBtn" class="danger">Delete frame</button
-              ><label class="upload-label" for="replaceImage"
-                >Replace image</label
-              ><input id="replaceImage" type="file" accept="image/*" hidden />
-            </div>
-            <p class="hint">Edits are saved with this frame.</p>
-          </section>
-          <section class="section" id="collectionSection">
-            <div class="side-head">
-              <h2 class="section-title">My collection</h2>
-              <button id="newGroupBtn" class="primary">＋ New group</button>
-            </div>
-            <div class="group-list" id="groupList"></div>
-            <p class="hint">
-              Each group is a separate piece of work. Your frames are saved in
-              this browser's IndexedDB on this device.
-            </p>
-            <div class="collection-actions">
-              <button id="renameGroupBtn">Rename group</button
-              ><button id="deleteGroupBtn" class="danger">Delete group</button
-              ><button id="sortBtn">Sort frames by filename</button>
-            </div>
-          </section>
-          <div class="bottom">
-            <span id="status">Create a group or add frames to get started.</span
-            ><span>Keyboard: ← / → step · Space: play / pause</span>
-          </div>
-        </main>
-      </div>
-    </div>
-    <div class="toasts" id="toasts" aria-live="polite"></div>
-    <div class="ask" id="askOverlay" hidden></div>
-    <div class="ask" id="loadOverlay" hidden></div>
-    <nav class="nav" aria-label="Main navigation">
-      <button class="active" data-tab="stageSection">
-        <span class="ico">▶</span>Stage</button
-      ><button data-tab="framesSection"><span class="ico">▦</span>Frames</button
-      ><button data-tab="editSection"><span class="ico">✎</span>Edit</button
-      ><button data-tab="collectionSection">
-        <span class="ico">▣</span>Collection
-      </button>
-    </nav>
-    <script>
-      (() => {
-        "use strict";
-        const $ = (id) => document.getElementById(id);
-        const STORAGE_KEY = "sprite-workshop-groups-v2";
-        let groups = [],
-          activeId = null,
-          frames = [],
-          current = 0,
-          timer = null,
-          direction = 1,
-          dragFrom = -1,
-          touchDrag = null,
-          suppressFrameClick = false,
-          edit = { rotation: 0, flip: false, brightness: 100, contrast: 100 },
-          drawing = false,
-          drawMode = "pen",
-          onionEnabled = true,
-          isDrawing = false,
-          lastPoint = null;
-        let dirty = false,
-          drawToken = 0,
-          saveTimer = 0,
-          dims = { w: 960, h: 720 };
-        const imgCache = new Map(),
-          vmem = {},
-          LABEL = { images: "Image", video: "Video", drawing: "Drawing" },
-          MAXF = 240;
-        const curGroup = () => groups.find((x) => x.id === activeId);
-        const newFrame = (name, src, draw = null) => ({
-          id: uid(),
-          name,
-          src,
-          draw,
-          rotation: 0,
-          flip: false,
-          brightness: 100,
-          contrast: 100,
-        });
-        const loadImg = (s) =>
-          new Promise((r, j) => {
-            const i = new Image();
-            i.onload = () => r(i);
-            i.onerror = () => j(new Error("Could not load an image"));
-            i.src = s;
-          });
+/* v6: top navbar, actions dropdown, expandable preview, loaders */
+body{padding-top:8px}
+.topbar{position:sticky;top:0;z-index:55;display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 10px;background:rgba(14,21,40,.96);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 8px 24px #0004}
+.brand{display:flex;flex-direction:column;min-width:0;flex:1}
+.brand strong{font-size:16px;line-height:1.2}
+.topbar .project-name{margin:0;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.top-actions button{padding:8px 11px;font-size:13px;white-space:nowrap}
+#actionsToggle[aria-expanded="true"],#expandBtn[aria-pressed="true"]{border-color:var(--accent);background:#1a2b47}
+.actions-panel{position:absolute;left:0;right:0;top:calc(100% + 8px);background:rgba(20,28,49,.98);border:1px solid #36577f;border-radius:14px;padding:12px;box-shadow:0 18px 50px #000a;max-height:72vh;overflow:auto}
+.actions-panel .toolbar{margin:0 0 10px}
+.actions-panel .tag{display:inline-block}
+.ws-bar{display:none}
+body.expanded{overflow:hidden}
+body.expanded #workspace{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at top,#182746 0,var(--bg) 58%);padding:10px 14px calc(12px + env(safe-area-inset-bottom));overflow:auto}
+body.expanded .ws-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
+body.expanded #stage{width:min(100%,calc((100vh - 220px) * var(--arn)))}
+@supports (height:100dvh){body.expanded #stage{width:min(100%,calc((100dvh - 220px) * var(--arn)))}}
+.loadbar{height:10px;border-radius:99px;background:#0d1527;border:1px solid var(--line);overflow:hidden;margin:6px 0 14px}
+.loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#287ed8,#6555d9);transition:width .15s}
+.fmt-row{display:grid;gap:4px;margin-bottom:12px;color:var(--muted);font-size:12px}
+.fmt-row select{width:100%}
+.ask-card .note{font-size:12px;color:var(--muted);margin:-4px 0 12px}
+@media (max-width:560px){.lbl{display:none}.top-actions button{padding:8px 10px}}
+@media (max-width:700px){body{padding-top:8px}.topbar{padding:7px 8px;gap:8px}}
+.draw-switch{margin:0 0 10px}
+#drawToggleBtn[aria-pressed="true"]{border-color:var(--accent);background:#1a2b47}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="topbar" id="topbar" aria-label="Top bar">
+<div class="brand"><strong>Sprite Workshop</strong><span id="projectName" class="project-name">No project selected</span></div>
+<div class="top-actions">
+<button id="actionsToggle" aria-expanded="false" aria-controls="actionsPanel" title="Actions">⚙<span class="lbl"> Actions</span> <span id="actCaret">▾</span></button>
+<button class="primary" id="exportVideoBtn" title="Export video">🎬<span class="lbl"> Export video</span></button>
+<button id="expandBtn" aria-pressed="false" title="Expand preview"><span id="expIco">⤢</span><span class="lbl"> Expand</span></button>
+</div>
+<div class="actions-panel" id="actionsPanel" hidden>
+<div class="toolbar" id="imageToolbar"><button class="primary" id="addImagesBtn">＋ Add image frames</button><button id="addFolderBtn" hidden>📁 Add folder</button><button class="primary" id="addVideoBtn" hidden>＋ Add video</button><input id="videoFile" type="file" accept="video/*" hidden /><input id="imageFiles" type="file" accept="image/*" multiple hidden /><input id="imageFolder" type="file" webkitdirectory multiple hidden /><button id="exportBtn">Export project JSON</button><label class="fps" style="margin-left:0">Export layers <select id="exportLayers"><option value="shown">As shown on stage</option><option value="both">Image/video + drawing</option><option value="draw">Drawing only (white)</option><option value="base">Image/video only</option></select></label><label class="upload-label" for="importProject">Import group</label><input id="importProject" type="file" accept="application/json,.json" hidden /></div>
+<span class="tag">Private · Saved on this device</span>
+</div>
+</nav>
+<div class="layout">
+<main class="panel">
+<section class="section active image-workspace" id="stageSection">
+<div id="workspace">
+<div class="ws-bar"><button id="collapseBtn">⤡ Exit full view</button></div>
+<div class="draw-switch" id="drawSwitch" hidden><button type="button" id="drawToggleBtn" aria-pressed="false">✏ Draw on frames: Off</button></div>
+<div class="draw-toolbar" id="drawToolbar" hidden>
+<div class="draw-tools">
+<label>Pen size <input id="penSize" type="range" min="1" max="40" value="5" /><span id="penSizeValue">5 px</span></label>
+<label>Colour <input id="penColor" type="color" value="#172033" /></label>
+<button type="button" id="eraserBtn">⌫ Eraser</button>
+<button type="button" id="penBtn" class="active-tool">✎ Pen</button>
+<button type="button" id="onionBtn" aria-pressed="true">◉ Onion on</button>
+<button type="button" id="clearCanvasBtn" class="danger">🗑 Delete drawing</button><button type="button" id="delFrameDrawBtn" class="danger">Delete frame</button>
+<button type="button" id="nextDrawingBtn">＋ New frame</button>
+</div>
+<div class="palette" id="colorPalette" aria-label="Quick colours">
+<button type="button" data-color="#172033" style="--swatch:#172033" aria-label="Dark"></button><button type="button" data-color="#ffffff" style="--swatch:#ffffff" aria-label="White"></button><button type="button" data-color="#e74c3c" style="--swatch:#e74c3c" aria-label="Red"></button><button type="button" data-color="#f39c12" style="--swatch:#f39c12" aria-label="Orange"></button><button type="button" data-color="#f1c40f" style="--swatch:#f1c40f" aria-label="Yellow"></button><button type="button" data-color="#2ecc71" style="--swatch:#2ecc71" aria-label="Green"></button><button type="button" data-color="#3498db" style="--swatch:#3498db" aria-label="Blue"></button><button type="button" data-color="#8e44ad" style="--swatch:#8e44ad" aria-label="Purple"></button><button type="button" data-color="#ff69b4" style="--swatch:#ff69b4" aria-label="Pink"></button>
+</div>
+</div>
+<div class="stage" id="stage">
+<canvas id="onionCanvas" hidden></canvas><canvas id="drawingCanvas" hidden></canvas>
+<div class="empty" id="empty"><strong>Your animation stage</strong>Add frames to this group to begin.</div>
+<img id="preview" alt="Selected animation frame" hidden /><span class="stage-info" id="counter">0 / 0</span>
+</div>
+<div class="controls">
+<button id="firstBtn" title="First frame">|◀</button><button id="prevBtn">◀ Frame</button><button class="primary" id="forwardBtn">▶ Play</button><button id="backBtn">◀ Play reverse</button><button id="nextBtn">Frame ▶</button><button id="lastBtn" title="Last frame">▶|</button><label class="fps">Speed <input id="fps" type="number" min="1" max="60" value="8" /> FPS</label>
+</div>
+<div class="timeline-head"><span>Animation sequence</span><button type="button" id="seeAllBtn">See all frames ▦</button><span id="speedLabel">8 FPS · 125 ms</span></div>
+<input class="scrub" id="scrubber" type="range" min="0" max="0" value="0" disabled />
+</div>
+</section>
+<section class="section" id="framesSection">
+<div class="side-head"><div><h2 class="section-title">All frames</h2><div class="frame-count" id="allCount">0 images · Drag to rearrange</div></div><button class="primary" id="seeAllAddBtn">＋ Add images</button></div>
+<div class="frames grid-mode" id="frames"></div>
+<p class="hint">Drag any image to a new position. Tap an image to select it for preview and editing.</p>
+</section>
+<section class="section" id="editSection">
+<h2 class="section-title">Edit selected frame</h2>
+<div class="edit-preview"><img id="editPreview" alt="Selected frame" hidden /><span id="editPreviewEmpty">No frame selected</span></div>
+<div class="edit-tools">
+<label>Frame name <input id="frameName" type="text" placeholder="Frame name" /></label><button id="applyNameBtn">Save name</button><button id="rotateBtn">↻ Rotate</button><button id="flipBtn">↔ Flip</button><label>Brightness <input id="brightness" type="range" min="50" max="150" value="100" /></label><label>Contrast <input id="contrast" type="range" min="50" max="150" value="100" /></label><button id="resetEditBtn">Reset edits</button><button id="duplicateBtn">Duplicate</button><button id="deleteFrameBtn" class="danger">Delete frame</button><label class="upload-label" for="replaceImage">Replace image</label><input id="replaceImage" type="file" accept="image/*" hidden />
+</div>
+<p class="hint">Edits are saved with this frame.</p>
+</section>
+<section class="section" id="collectionSection">
+<div class="side-head"><h2 class="section-title">My collection</h2><button id="newGroupBtn" class="primary">＋ New group</button></div>
+<div class="group-list" id="groupList"></div>
+<p class="hint">Each group is a separate piece of work. Your frames are saved in this browser's IndexedDB on this device.</p>
+<div class="collection-actions"><button id="renameGroupBtn">Rename group</button><button id="deleteGroupBtn" class="danger">Delete group</button><button id="sortBtn">Sort frames by filename</button></div>
+</section>
+<div class="bottom"><span id="status">Create a group or add frames to get started.</span><span>Keyboard: ← / → step · Space: play / pause</span></div>
+</main>
+</div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="ask" id="askOverlay" hidden></div>
+<div class="ask" id="loadOverlay" hidden></div>
+<nav class="nav" aria-label="Main navigation">
+<button class="active" data-tab="stageSection"><span class="ico">▶</span>Stage</button><button data-tab="framesSection"><span class="ico">▦</span>Frames</button><button data-tab="editSection"><span class="ico">✎</span>Edit</button><button data-tab="collectionSection"><span class="ico">▣</span>Collection</button>
+</nav>
+<script>
+(() => {
+"use strict";
+const $ = (id) => document.getElementById(id);
+const STORAGE_KEY = "sprite-workshop-groups-v2";
+let groups = [], activeId = null, frames = [], current = 0, timer = null, direction = 1, dragFrom = -1, touchDrag = null, suppressFrameClick = false,
+  edit = { rotation: 0, flip: false, brightness: 100, contrast: 100 }, drawing = false, drawMode = "pen", onionEnabled = true, isDrawing = false, lastPoint = null;
+let canDraw = false, dirty = false, drawToken = 0, saveTimer = 0, dims = { w: 960, h: 720 };
+const imgCache = new Map(), vmem = {}, LABEL = { images: "Image", video: "Video", drawing: "Drawing" }, MAXF = 240;
+const curGroup = () => groups.find((x) => x.id === activeId);
+const newFrame = (name, src, draw = null) => ({ id: uid(), name, src, draw, rotation: 0, flip: false, brightness: 100, contrast: 100 });
+const loadImg = (s) => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error("Could not load an image")); i.src = s; });
 
-        /* toasts + in-app dialogs (replace alert/confirm/prompt) */
-        function toast(msg, type = "info", o = {}) {
-          const box = $("toasts"),
-            el = document.createElement("div");
-          el.className = "toast " + type;
-          const sp = document.createElement("span");
-          sp.textContent = msg;
-          el.append(sp);
-          const close = () => el.remove();
-          if (o.action) {
-            const b = document.createElement("button");
-            b.textContent = o.action.label;
-            b.onclick = () => {
-              o.action.fn();
-              close();
-            };
-            el.append(b);
-          }
-          box.append(el);
-          if (!o.sticky) setTimeout(close, o.ms || (o.action ? 6000 : 3200));
-          return {
-            update: (m) => {
-              sp.textContent = m;
-            },
-            close,
-          };
-        }
-        function ask({
-          title,
-          message = "",
-          input,
-          choices,
-          ok = "OK",
-          danger = false,
-        }) {
-          return new Promise((res) => {
-            const ov = $("askOverlay");
-            ov.innerHTML = "";
-            const card = document.createElement("div");
-            card.className = "ask-card";
-            const h = document.createElement("h3");
-            h.textContent = title;
-            card.append(h);
-            if (message) {
-              const p = document.createElement("p");
-              p.textContent = message;
-              card.append(p);
-            }
-            let inp = null,
-              sel = choices ? choices[0].value : null;
-            if (input !== undefined) {
-              inp = document.createElement("input");
-              inp.type = "text";
-              inp.value = input;
-              card.append(inp);
-            }
-            if (choices) {
-              const row = document.createElement("div");
-              row.className = "choices";
-              choices.forEach((c) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.className = "choice" + (c.value === sel ? " on" : "");
-                b.innerHTML =
-                  '<span class="ico">' +
-                  c.icon +
-                  "</span><b>" +
-                  c.label +
-                  "</b><small>" +
-                  c.hint +
-                  "</small>";
-                b.onclick = () => {
-                  sel = c.value;
-                  [...row.children].forEach((x) =>
-                    x.classList.toggle("on", x === b),
-                  );
-                };
-                row.append(b);
-              });
-              card.append(row);
-            }
-            const act = document.createElement("div");
-            act.className = "ask-actions";
-            const no = document.createElement("button");
-            no.textContent = "Cancel";
-            const yes = document.createElement("button");
-            yes.textContent = ok;
-            yes.className = danger ? "danger" : "primary";
-            const done = (v) => {
-              ov.hidden = true;
-              ov.innerHTML = "";
-              document.removeEventListener("keydown", key, true);
-              res(v);
-            };
-            const submit = () => {
-              if (inp && !inp.value.trim()) {
-                inp.focus();
-                return;
-              }
-              done(
-                inp || choices
-                  ? { value: inp ? inp.value.trim() : null, choice: sel }
-                  : true,
-              );
-            };
-            const key = (e) => {
-              if (e.key === "Escape") done(null);
-              if (e.key === "Enter" && inp && document.activeElement === inp) {
-                e.preventDefault();
-                submit();
-              }
-            };
-            no.onclick = () => done(null);
-            yes.onclick = submit;
-            act.append(no, yes);
-            card.append(act);
-            ov.append(card);
-            ov.hidden = false;
-            document.addEventListener("keydown", key, true);
-            if (inp) {
-              inp.focus();
-              inp.select();
-            }
-          });
-        }
+/* toasts + in-app dialogs (replace alert/confirm/prompt) */
+function toast(msg, type = "info", o = {}) {
+  const box = $("toasts"), el = document.createElement("div");
+  el.className = "toast " + type;
+  const sp = document.createElement("span");
+  sp.textContent = msg;
+  el.append(sp);
+  const close = () => el.remove();
+  if (o.action) {
+    const b = document.createElement("button");
+    b.textContent = o.action.label;
+    b.onclick = () => { o.action.fn(); close(); };
+    el.append(b);
+  }
+  box.append(el);
+  if (!o.sticky) setTimeout(close, o.ms || (o.action ? 6000 : 3200));
+  return { update: (m) => { sp.textContent = m; }, close };
+}
+function ask({ title, message = "", input, choices, ok = "OK", danger = false }) {
+  return new Promise((res) => {
+    const ov = $("askOverlay");
+    ov.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "ask-card";
+    const h = document.createElement("h3");
+    h.textContent = title;
+    card.append(h);
+    if (message) { const p = document.createElement("p"); p.textContent = message; card.append(p); }
+    let inp = null, sel = choices ? choices[0].value : null;
+    if (input !== undefined) { inp = document.createElement("input"); inp.type = "text"; inp.value = input; card.append(inp); }
+    if (choices) {
+      const row = document.createElement("div");
+      row.className = "choices";
+      choices.forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice" + (c.value === sel ? " on" : "");
+        b.innerHTML = '<span class="ico">' + c.icon + "</span><b>" + c.label + "</b><small>" + c.hint + "</small>";
+        b.onclick = () => { sel = c.value; [...row.children].forEach((x) => x.classList.toggle("on", x === b)); };
+        row.append(b);
+      });
+      card.append(row);
+    }
+    const act = document.createElement("div");
+    act.className = "ask-actions";
+    const no = document.createElement("button");
+    no.textContent = "Cancel";
+    const yes = document.createElement("button");
+    yes.textContent = ok;
+    yes.className = danger ? "danger" : "primary";
+    const done = (v) => { ov.hidden = true; ov.innerHTML = ""; document.removeEventListener("keydown", key, true); res(v); };
+    const submit = () => {
+      if (inp && !inp.value.trim()) { inp.focus(); return; }
+      done(inp || choices ? { value: inp ? inp.value.trim() : null, choice: sel } : true);
+    };
+    const key = (e) => {
+      if (e.key === "Escape") done(null);
+      if (e.key === "Enter" && inp && document.activeElement === inp) { e.preventDefault(); submit(); }
+    };
+    no.onclick = () => done(null);
+    yes.onclick = submit;
+    act.append(no, yes);
+    card.append(act);
+    ov.append(card);
+    ov.hidden = false;
+    document.addEventListener("keydown", key, true);
+    if (inp) { inp.focus(); inp.select(); }
+  });
+}
 
-        /* original videos kept in IndexedDB so FPS changes can re-split them */
-        const idb = () =>
-          new Promise((res, rej) => {
-            const r = indexedDB.open("sprite-workshop-media", 1);
-            r.onupgradeneeded = () => r.result.createObjectStore("v");
-            r.onsuccess = () => res(r.result);
-            r.onerror = () => rej(r.error);
-          });
-        async function vput(id, b) {
-          const d = await idb();
-          return new Promise((res, rej) => {
-            const t = d.transaction("v", "readwrite");
-            t.objectStore("v").put(b, id);
-            t.oncomplete = res;
-            t.onerror = () => rej(t.error);
-          });
-        }
-        async function vget(id) {
-          const d = await idb();
-          return new Promise((res, rej) => {
-            const q = d.transaction("v").objectStore("v").get(id);
-            q.onsuccess = () => res(q.result);
-            q.onerror = () => rej(q.error);
-          });
-        }
-        async function vdel(id) {
-          delete vmem[id];
+/* original videos kept in IndexedDB so FPS changes can re-split them */
+const idb = () => new Promise((res, rej) => {
+  const r = indexedDB.open("sprite-workshop-media", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("v");
+  r.onsuccess = () => res(r.result);
+  r.onerror = () => rej(r.error);
+});
+async function vput(id, b) {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const t = d.transaction("v", "readwrite");
+    t.objectStore("v").put(b, id);
+    t.oncomplete = res;
+    t.onerror = () => rej(t.error);
+  });
+}
+async function vget(id) {
+  const d = await idb();
+  return new Promise((res, rej) => {
+    const q = d.transaction("v").objectStore("v").get(id);
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+}
+async function vdel(id) {
+  delete vmem[id];
+  try { const d = await idb(); d.transaction("v", "readwrite").objectStore("v").delete(id); } catch (e) {}
+}
+async function migrateLegacy() {
+  for (const g of groups)
+    if (g.type === "drawing")
+      for (const f of g.frames || [])
+        if (f.src && f.draw === undefined) {
           try {
-            const d = await idb();
-            d.transaction("v", "readwrite").objectStore("v").delete(id);
+            const im = await loadImg(f.src), c = document.createElement("canvas");
+            c.width = 960; c.height = 720;
+            const x = c.getContext("2d");
+            x.drawImage(im, 0, 0, 960, 720);
+            const d = x.getImageData(0, 0, 960, 720), p = d.data;
+            for (let i = 0; i < p.length; i += 4) p[i + 3] = Math.min(p[i], p[i + 1], p[i + 2]) >= 245 ? 0 : 255;
+            x.putImageData(d, 0, 0);
+            f.draw = c.toDataURL("image/png");
+            f.src = null;
           } catch (e) {}
         }
-        async function migrateLegacy() {
-          for (const g of groups)
-            if (g.type === "drawing")
-              for (const f of g.frames || [])
-                if (f.src && f.draw === undefined) {
-                  try {
-                    const im = await loadImg(f.src),
-                      c = document.createElement("canvas");
-                    c.width = 960;
-                    c.height = 720;
-                    const x = c.getContext("2d");
-                    x.drawImage(im, 0, 0, 960, 720);
-                    const d = x.getImageData(0, 0, 960, 720),
-                      p = d.data;
-                    for (let i = 0; i < p.length; i += 4)
-                      p[i + 3] =
-                        Math.min(p[i], p[i + 1], p[i + 2]) >= 245 ? 0 : 255;
-                    x.putImageData(d, 0, 0);
-                    f.draw = c.toDataURL("image/png");
-                    f.src = null;
-                  } catch (e) {}
-                }
-        }
+}
 
-        /* ---------- Project storage: IndexedDB (one record per group) ---------- */
-        const DB_NAME = "sprite-workshop",
-          DB_STORE = "groups";
-        let dbp = null,
-          useLS = false,
-          dbTimer = null,
-          dbPromise = null,
-          dbResolve = null,
-          pendingId = null;
-        function readSavedGroups() {
-          /* legacy localStorage (migration + fallback) */
-          try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return [];
-            const data = JSON.parse(raw);
-            return Array.isArray(data) ? data : [];
-          } catch (err) {
-            console.error("Could not read Sprite Workshop local storage:", err);
-            throw new Error(
-              "Saved project data could not be read. Browser storage may be disabled or corrupted.",
-            );
-          }
-        }
-        function writeSavedGroups() {
-          /* only used if IndexedDB is unavailable */
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
-            $("status").textContent = "Saved on this device · Local storage";
-            return true;
-          } catch (err) {
-            return storageFail(err);
-          }
-        }
-        function storageFail(err) {
-          console.error("Could not save Sprite Workshop projects:", err);
-          const message =
-            "Save failed: browser storage is full or unavailable. Export this project as JSON and reduce the number/size of images.";
-          $("status").textContent = message;
-          toast(message, "error", { ms: 7000 });
-          return false;
-        }
-        function openDB() {
-          if (dbp) return dbp;
-          dbp = new Promise((res, rej) => {
-            if (!window.indexedDB) {
-              rej(new Error("IndexedDB is not available"));
-              return;
-            }
-            const r = indexedDB.open(DB_NAME, 1);
-            r.onupgradeneeded = () => {
-              const db = r.result;
-              if (!db.objectStoreNames.contains(DB_STORE))
-                db.createObjectStore(DB_STORE, { keyPath: "id" });
-            };
-            r.onsuccess = () => {
-              const db = r.result;
-              db.onversionchange = () => {
-                db.close();
-                dbp = null;
-              };
-              res(db);
-            };
-            r.onerror = () =>
-              rej(r.error || new Error("Could not open IndexedDB"));
-            r.onblocked = () =>
-              rej(new Error("IndexedDB is blocked by another tab"));
-          });
-          dbp.catch(() => {
-            dbp = null;
-          });
-          return dbp;
-        }
-        function tx(mode, fn) {
-          return openDB().then(
-            (db) =>
-              new Promise((res, rej) => {
-                let t, req;
-                try {
-                  t = db.transaction(DB_STORE, mode);
-                  req = fn(t.objectStore(DB_STORE));
-                } catch (e) {
-                  rej(e);
-                  return;
-                }
-                t.oncomplete = () =>
-                  res(req && "result" in req ? req.result : undefined);
-                t.onerror = () => rej(t.error);
-                t.onabort = () =>
-                  rej(t.error || new Error("Transaction aborted"));
-              }),
-          );
-        }
-        async function loadGroups() {
-          try {
-            let list = await tx("readonly", (s) => s.getAll());
-            list = Array.isArray(list) ? list : [];
-            if (!list.length) {
-              /* one-time migration from the old localStorage version */
-              let legacy = [];
-              try {
-                legacy = readSavedGroups();
-              } catch (e) {}
-              if (legacy.length) {
-                await tx("readwrite", (s) => {
-                  legacy.forEach((g) => s.put(g));
-                });
-                try {
-                  localStorage.removeItem(STORAGE_KEY);
-                } catch (e) {}
-                list = legacy;
-              }
-            }
-            return list;
-          } catch (err) {
-            console.error(
-              "IndexedDB unavailable, falling back to localStorage:",
-              err,
-            );
-            useLS = true;
-            return readSavedGroups();
-          }
-        }
-        let writeQueue = Promise.resolve();
-        async function persist(g) {
-          if (useLS) return writeSavedGroups();
-          const run = writeQueue.then(() =>
-            tx("readwrite", (s) => s.put(g)),
-          ); /* writes run one at a time */
-          writeQueue = run.catch(() => {});
-          try {
-            await run;
-            $("status").textContent = "Saved on this device · IndexedDB";
-            return true;
-          } catch (err) {
-            return storageFail(err);
-          }
-        }
-        async function putGroup(g) {
-          const index = groups.findIndex((x) => x.id === g.id);
-          if (index < 0) groups.push(g);
-          else groups[index] = g;
-          return persist(g);
-        }
-        async function deleteStoredGroup(id) {
-          if (pendingId === id) {
-            clearTimeout(dbTimer);
-            dbTimer = null;
-            pendingId = null;
-            const r = dbResolve;
-            dbResolve = null;
-            dbPromise = null;
-            if (r) r(false);
-          }
-          groups = groups.filter((x) => x.id !== id);
-          if (useLS) return writeSavedGroups();
-          try {
-            await tx("readwrite", (s) => s.delete(id));
-            return true;
-          } catch (err) {
-            return storageFail(err);
-          }
-        }
-        /* saves are batched (0.5 s) so sliders / drawing don't rewrite the database on every event */
-        function saveGroup() {
-          if (!activeId) return Promise.resolve(false);
-          if (!dbPromise) {
-            pendingId = activeId;
-            dbPromise = new Promise((r) => {
-              dbResolve = r;
-            });
-          }
-          clearTimeout(dbTimer);
-          dbTimer = setTimeout(flushSave, 500);
-          return dbPromise;
-        }
-        async function flushSave() {
-          clearTimeout(dbTimer);
-          dbTimer = null;
-          const res = dbResolve,
-            id = pendingId;
-          dbResolve = null;
-          dbPromise = null;
-          pendingId = null;
-          if (!res) return false;
-          const g = groups.find((x) => x.id === id);
-          let ok = false;
-          if (g) {
-            if (id === activeId) g.frames = frames;
-            g.updated = Date.now();
-            ok = await persist(g);
-            if (ok) renderGroups();
-          }
-          res(ok);
-          return ok;
-        }
-        /* natural filename ordering: n-1, n-2, n-10 (also n-01, n-02 ...) */
-        const nameCollator = new Intl.Collator(undefined, {
-          numeric: true,
-          sensitivity: "base",
-        });
-        const byName = (a, b) =>
-          nameCollator.compare(a.name || "", b.name || "");
-        const isNameSorted = (arr) =>
-          arr.every((f, i) => i === 0 || byName(arr[i - 1], f) <= 0);
+/* ---------- Project storage: IndexedDB (one record per group) ---------- */
+const DB_NAME = "sprite-workshop", DB_STORE = "groups";
+let dbp = null, useLS = false, dbTimer = null, dbPromise = null, dbResolve = null, pendingId = null;
+function readSavedGroups() { /* legacy localStorage (migration + fallback) */
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error("Could not read Sprite Workshop local storage:", err);
+    throw new Error("Saved project data could not be read. Browser storage may be disabled or corrupted.");
+  }
+}
+function writeSavedGroups() { /* only used if IndexedDB is unavailable */
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+    $("status").textContent = "Saved on this device · Local storage";
+    return true;
+  } catch (err) {
+    return storageFail(err);
+  }
+}
+function storageFail(err) {
+  console.error("Could not save Sprite Workshop projects:", err);
+  const message = "Save failed: browser storage is full or unavailable. Export this project as JSON and reduce the number/size of images.";
+  $("status").textContent = message;
+  toast(message, "error", { ms: 7000 });
+  return false;
+}
+function openDB() {
+  if (dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    if (!window.indexedDB) { rej(new Error("IndexedDB is not available")); return; }
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: "id" }); };
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); dbp = null; }; res(db); };
+    r.onerror = () => rej(r.error || new Error("Could not open IndexedDB"));
+    r.onblocked = () => rej(new Error("IndexedDB is blocked by another tab"));
+  });
+  dbp.catch(() => { dbp = null; });
+  return dbp;
+}
+function tx(mode, fn) {
+  return openDB().then((db) => new Promise((res, rej) => {
+    let t, req;
+    try { t = db.transaction(DB_STORE, mode); req = fn(t.objectStore(DB_STORE)); } catch (e) { rej(e); return; }
+    t.oncomplete = () => res(req && "result" in req ? req.result : undefined);
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error || new Error("Transaction aborted"));
+  }));
+}
+async function loadGroups() {
+  try {
+    let list = await tx("readonly", (s) => s.getAll());
+    list = Array.isArray(list) ? list : [];
+    if (!list.length) { /* one-time migration from the old localStorage version */
+      let legacy = [];
+      try { legacy = readSavedGroups(); } catch (e) {}
+      if (legacy.length) {
+        await tx("readwrite", (s) => { legacy.forEach((g) => s.put(g)); });
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        list = legacy;
+      }
+    }
+    return list;
+  } catch (err) {
+    console.error("IndexedDB unavailable, falling back to localStorage:", err);
+    useLS = true;
+    return readSavedGroups();
+  }
+}
+let writeQueue = Promise.resolve();
+async function persist(g) {
+  if (useLS) return writeSavedGroups();
+  const run = writeQueue.then(() => tx("readwrite", (s) => s.put(g))); /* writes run one at a time */
+  writeQueue = run.catch(() => {});
+  try { await run; $("status").textContent = "Saved on this device · IndexedDB"; return true; }
+  catch (err) { return storageFail(err); }
+}
+async function putGroup(g) {
+  const index = groups.findIndex((x) => x.id === g.id);
+  if (index < 0) groups.push(g); else groups[index] = g;
+  return persist(g);
+}
+async function deleteStoredGroup(id) {
+  if (pendingId === id) { clearTimeout(dbTimer); dbTimer = null; pendingId = null; const r = dbResolve; dbResolve = null; dbPromise = null; if (r) r(false); }
+  groups = groups.filter((x) => x.id !== id);
+  if (useLS) return writeSavedGroups();
+  try { await tx("readwrite", (s) => s.delete(id)); return true; } catch (err) { return storageFail(err); }
+}
+/* saves are batched (0.5 s) so sliders / drawing don't rewrite the database on every event */
+function saveGroup() {
+  if (!activeId) return Promise.resolve(false);
+  if (!dbPromise) { pendingId = activeId; dbPromise = new Promise((r) => { dbResolve = r; }); }
+  clearTimeout(dbTimer);
+  dbTimer = setTimeout(flushSave, 500);
+  return dbPromise;
+}
+async function flushSave() {
+  clearTimeout(dbTimer); dbTimer = null;
+  const res = dbResolve, id = pendingId;
+  dbResolve = null; dbPromise = null; pendingId = null;
+  if (!res) return false;
+  const g = groups.find((x) => x.id === id);
+  let ok = false;
+  if (g) { if (id === activeId) g.frames = frames; g.updated = Date.now(); ok = await persist(g); if (ok) renderGroups(); }
+  res(ok);
+  return ok;
+}
+/* natural filename ordering: n-1, n-2, n-10 (also n-01, n-02 ...) */
+const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const byName = (a, b) => nameCollator.compare(a.name || "", b.name || "");
+const isNameSorted = (arr) => arr.every((f, i) => i === 0 || byName(arr[i - 1], f) <= 0);
 
-        const uid = () =>
-          crypto.randomUUID
-            ? crypto.randomUUID()
-            : String(Date.now()) + Math.random();
-        function makeGroup(name) {
-          return { id: uid(), name, frames: [], updated: Date.now() };
-        }
-        function tab(id) {
-          document
-            .querySelectorAll(".section")
-            .forEach((s) => s.classList.toggle("active", s.id === id));
-          document
-            .querySelectorAll(".nav button")
-            .forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
-          stop();
-          if (id !== "stageSection") setExpanded(false);
-          window.scrollTo({ top: 0, behavior: "auto" });
-          if (id === "framesSection") renderFrames();
-        }
-        document
-          .querySelectorAll(".nav button")
-          .forEach((b) =>
-            b.addEventListener("click", () => tab(b.dataset.tab)),
-          );
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
+function makeGroup(name) { return { id: uid(), name, frames: [], updated: Date.now() }; }
+function tab(id) {
+  document.querySelectorAll(".section").forEach((s) => s.classList.toggle("active", s.id === id));
+  document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
+  stop();
+  if (id !== "stageSection") setExpanded(false);
+  window.scrollTo({ top: 0, behavior: "auto" });
+  if (id === "framesSection") renderFrames();
+}
+document.querySelectorAll(".nav button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.tab)));
 
-        function setGroupMode() {
-          const g = curGroup(),
-            t = g ? g.type : "";
-          drawing = t === "drawing";
-          dims = { w: (g && g.w) || 960, h: (g && g.h) || 720 };
-          $("projectName").textContent = g
-            ? `Current project: ${g.name} · ${LABEL[t] || "Image"} group`
-            : "No project selected";
-          $("addImagesBtn").hidden = t !== "images";
-          $("seeAllAddBtn").hidden = t !== "images";
-          $("addFolderBtn").hidden = t !== "images";
-          $("addVideoBtn").hidden = t !== "video";
-          $("nextDrawingBtn").hidden = !drawing;
-          const rs = document.documentElement.style;
-          rs.setProperty("--ar", `${dims.w}/${dims.h}`);
-          rs.setProperty("--arn", dims.w / dims.h);
-          $("stage").classList.toggle("drawing-stage", drawing);
-          sizeDrawingCanvas();
-          if (g && g.fps) {
-            $("fps").value = g.fps;
-            speed();
-          }
+function setGroupMode() {
+  const g = curGroup(), t = g ? g.type : "";
+  drawing = t === "drawing";
+  canDraw = drawing || !!(g && g.drawOn && (t === "images" || t === "video"));
+  $("drawSwitch").hidden = !(t === "images" || t === "video");
+  $("drawToggleBtn").setAttribute("aria-pressed", String(canDraw));
+  $("drawToggleBtn").textContent = "✏ Draw on frames: " + (canDraw ? "On" : "Off");
+  dims = { w: (g && g.w) || 960, h: (g && g.h) || 720 };
+  $("projectName").textContent = g ? `Current project: ${g.name} · ${LABEL[t] || "Image"} group` : "No project selected";
+  $("addImagesBtn").hidden = t !== "images";
+  $("seeAllAddBtn").hidden = t !== "images";
+  $("addFolderBtn").hidden = t !== "images";
+  $("addVideoBtn").hidden = t !== "video";
+  $("nextDrawingBtn").hidden = !drawing;
+  const rs = document.documentElement.style;
+  rs.setProperty("--ar", `${dims.w}/${dims.h}`);
+  rs.setProperty("--arn", dims.w / dims.h);
+  $("stage").classList.toggle("drawing-stage", drawing);
+  sizeDrawingCanvas();
+  if (g && g.fps) { $("fps").value = g.fps; speed(); }
+}
+function sizeDrawingCanvas() {
+  for (const id of ["drawingCanvas", "onionCanvas"]) {
+    const c = $(id);
+    if (c.width !== dims.w || c.height !== dims.h) { c.width = dims.w; c.height = dims.h; }
+  }
+}
+function clearDrawing() { const c = $("drawingCanvas"); c.getContext("2d").clearRect(0, 0, c.width, c.height); }
+function paintImageOnCanvas(src, c, token, tint) {
+  let im = imgCache.get(src);
+  if (!im) { im = new Image(); im.src = src; imgCache.set(src, im); }
+  const go = () => {
+    if (token !== drawToken) return;
+    const x = c.getContext("2d");
+    x.clearRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0, c.width, c.height);
+    if (tint) {
+      x.globalCompositeOperation = "source-in";
+      x.fillStyle = "#2f7bff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.globalCompositeOperation = "source-over";
+    }
+  };
+  if (im.complete && im.naturalWidth) go();
+  else { c.getContext("2d").clearRect(0, 0, c.width, c.height); im.addEventListener("load", go, { once: true }); }
+}
+function loadDrawingFrame(i) {
+  sizeDrawingCanvas();
+  const token = ++drawToken;
+  dirty = false;
+  const f = frames[i], prev = frames[i - 1], oc = $("onionCanvas");
+  if (f && f.draw) paintImageOnCanvas(f.draw, $("drawingCanvas"), token);
+  else clearDrawing();
+  if (onionEnabled && prev && prev.draw) paintImageOnCanvas(prev.draw, oc, token, true);
+  else oc.getContext("2d").clearRect(0, 0, oc.width, oc.height);
+  oc.hidden = !onionEnabled || $("drawingCanvas").hidden;
+}
+function commitDrawing() {
+  clearTimeout(saveTimer);
+  if (!dirty || !activeId) return false;
+  const src = $("drawingCanvas").toDataURL("image/png");
+  if (!frames.length) {
+    if (!drawing) return false;
+    frames.push(newFrame("Frame 1", null, src));
+    current = 0;
+    dirty = false;
+    renderFrames();
+  } else if (frames[current]) {
+    frames[current].draw = src;
+    dirty = false;
+  } else return false;
+  saveGroup();
+  return true;
+}
+function autosave() {
+  dirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { if (commitDrawing()) $("status").textContent = `Autosaved · Frame ${current + 1}`; }, 350);
+}
+function deleteDrawing() {
+  const f = frames[current];
+  clearTimeout(saveTimer);
+  dirty = false;
+  if (!f || !f.draw) { clearDrawing(); toast("Nothing drawn on this frame", "info"); return; }
+  const prev = f.draw;
+  f.draw = null;
+  loadDrawingFrame(current);
+  saveGroup();
+  toast("Drawing deleted", "info", { action: { label: "Undo", fn: () => { f.draw = prev; if (frames[current] === f) loadDrawingFrame(current); saveGroup(); } } });
+}
+function drawingPoint(e) {
+  const r = $("drawingCanvas").getBoundingClientRect();
+  return { x: ((e.clientX - r.left) * dims.w) / r.width, y: ((e.clientY - r.top) * dims.h) / r.height };
+}
+function setDrawMode(mode) {
+  drawMode = mode;
+  $("penBtn").classList.toggle("active-tool", mode === "pen");
+  $("eraserBtn").classList.toggle("active-tool", mode === "eraser");
+  $("drawingCanvas").style.cursor = mode === "eraser" ? "cell" : "crosshair";
+}
+async function nextDrawingFrame() {
+  if (!drawing) return;
+  commitDrawing();
+  frames.push(newFrame(`Frame ${frames.length + 1}`, null, null));
+  current = frames.length - 1;
+  renderFrames();
+  if (await saveGroup()) $("status").textContent = `New frame ${current + 1}`;
+}
+$("drawingCanvas").addEventListener("pointerdown", (e) => {
+  if (!canDraw || $("drawingCanvas").hidden || timer !== null) return;
+  e.preventDefault();
+  isDrawing = true;
+  dirty = true;
+  lastPoint = drawingPoint(e);
+  $("drawingCanvas").setPointerCapture(e.pointerId);
+  const ctx = $("drawingCanvas").getContext("2d");
+  ctx.beginPath();
+  ctx.arc(lastPoint.x, lastPoint.y, Math.max(1, Number($("penSize").value) / 2), 0, Math.PI * 2);
+  ctx.globalCompositeOperation = drawMode === "eraser" ? "destination-out" : "source-over";
+  ctx.fillStyle = drawMode === "eraser" ? "#000" : $("penColor").value;
+  ctx.fill();
+});
+$("drawingCanvas").addEventListener("pointermove", (e) => {
+  if (!isDrawing) return;
+  e.preventDefault();
+  const p = drawingPoint(e), ctx = $("drawingCanvas").getContext("2d");
+  ctx.beginPath();
+  ctx.moveTo(lastPoint.x, lastPoint.y);
+  ctx.lineTo(p.x, p.y);
+  ctx.lineWidth = Number($("penSize").value);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.globalCompositeOperation = drawMode === "eraser" ? "destination-out" : "source-over";
+  ctx.strokeStyle = drawMode === "eraser" ? "#000" : $("penColor").value;
+  ctx.stroke();
+  lastPoint = p;
+});
+["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) =>
+  $("drawingCanvas").addEventListener(ev, () => {
+    const was = isDrawing;
+    isDrawing = false;
+    lastPoint = null;
+    if (was) autosave();
+  }),
+);
+$("penBtn").onclick = () => setDrawMode("pen");
+$("eraserBtn").onclick = () => setDrawMode("eraser");
+$("penSize").oninput = (e) => ($("penSizeValue").textContent = e.target.value + " px");
+$("penColor").oninput = () => setDrawMode("pen");
+$("colorPalette").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-color]");
+  if (!b) return;
+  $("penColor").value = b.dataset.color;
+  setDrawMode("pen");
+});
+$("onionBtn").onclick = () => {
+  commitDrawing();
+  onionEnabled = !onionEnabled;
+  $("onionBtn").textContent = onionEnabled ? "◉ Onion on" : "◯ Onion off";
+  $("onionBtn").setAttribute("aria-pressed", String(onionEnabled));
+  loadDrawingFrame(current);
+};
+$("clearCanvasBtn").onclick = deleteDrawing;
+$("delFrameDrawBtn").onclick = () => $("deleteFrameBtn").click();
+$("nextDrawingBtn").onclick = nextDrawingFrame;
+$("drawToggleBtn").onclick = () => {
+  const g = curGroup();
+  if (!g || drawing) return;
+  commitDrawing();
+  g.drawOn = !g.drawOn;
+  saveGroup();
+  setGroupMode();
+  render();
+  toast(g.drawOn ? "Drawing is on · draw over any frame, it autosaves" : "Drawing is off", "info");
+};
+function renderGroups() {
+  const box = $("groupList");
+  box.innerHTML = "";
+  groups.sort((a, b) => (b.updated || 0) - (a.updated || 0)).forEach((g) => {
+    const b = document.createElement("button");
+    b.className = "group" + (g.id === activeId ? " active" : "");
+    const name = document.createElement("span"), count = document.createElement("small");
+    name.textContent = g.name;
+    count.textContent = (g.frames || []).length + " frames · " + (LABEL[g.type] || "Images");
+    b.append(name, count);
+    b.onclick = () => switchGroup(g.id);
+    box.append(b);
+  });
+  if (!groups.length) box.innerHTML = '<div class="empty-library">No saved groups yet.</div>';
+}
+async function switchGroup(id) {
+  commitDrawing();
+  if (dbPromise) await flushSave();
+  stop();
+  activeId = id;
+  const g = groups.find((x) => x.id === id);
+  frames = g ? g.frames || [] : [];
+  drawing = !!(g && g.type === "drawing");
+  current = 0;
+  resetEdit();
+  setGroupMode();
+  renderGroups();
+  render();
+  $("status").textContent = g ? `Opened “${g.name}”` : "No group selected";
+}
+async function createGroup() {
+  const r = await ask({
+    title: "New group",
+    message: "Name it, then choose what you want to animate.",
+    input: "New animation",
+    ok: "Create",
+    choices: [
+      { value: "images", icon: "🖼", label: "Images", hint: "Upload image frames" },
+      { value: "video", icon: "🎞", label: "Video", hint: "Split a clip into frames" },
+      { value: "drawing", icon: "✏", label: "Drawing", hint: "Draw frame by frame" },
+    ],
+  });
+  if (!r) return;
+  const g = makeGroup(r.value);
+  g.type = r.choice;
+  groups.push(g);
+  if (!(await putGroup(g))) { groups = groups.filter((x) => x.id !== g.id); return; }
+  await switchGroup(g.id);
+  tab("stageSection");
+  toast(r.choice === "video" ? "Group created · tap “Add video” to split a clip into frames" : r.choice === "drawing" ? "Group created · start drawing, it autosaves" : "Group created · tap “Add image frames”", "success");
+}
+async function addVideo(file) {
+  const g = curGroup();
+  if (!g || g.type !== "video" || !file) return;
+  if (frames.some((f) => f.draw || f.src) && !(await ask({ title: "Replace video?", message: "This replaces the current video and its frames, including any drawings.", ok: "Replace", danger: true }))) return;
+  stop();
+  const fps = speed();
+  vmem[g.id] = file;
+  try { await vput(g.id, file); } catch (e) { toast("Could not store the video on this device; FPS changes will only work this session.", "warn"); }
+  await applySplit(g, file, fps, []);
+}
+async function splitVideo(blob, fps, old) {
+  const url = URL.createObjectURL(blob), v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+  const t = toast("Reading video…", "info", { sticky: true });
+  try {
+    await new Promise((ok, no) => {
+      v.onloadeddata = ok;
+      v.onerror = () => no(new Error("This video could not be read by the browser"));
+    });
+    const dur = v.duration;
+    if (!isFinite(dur) || dur <= 0) throw new Error("Could not read the video length");
+    let n = Math.max(1, Math.floor(dur * fps)), capped = false;
+    if (n > MAXF) { n = MAXF; capped = true; }
+    const sc = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)), w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc);
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const x = c.getContext("2d"), out = [], used = new Set();
+    for (let i = 0; i < n; i++) {
+      const time = Math.max(0, Math.min(i / fps + 0.001, dur - 0.001));
+      await new Promise((r) => { v.onseeked = r; v.currentTime = time; });
+      x.drawImage(v, 0, 0, w, h);
+      const f = newFrame(`Frame ${i + 1}`, c.toDataURL("image/jpeg", 0.72));
+      f.t = time;
+      let best = null, bd = 1e9;
+      for (const o of old)
+        if (o.draw && !used.has(o)) {
+          const d = Math.abs((o.t || 0) - time);
+          if (d < bd) { bd = d; best = o; }
         }
-        function sizeDrawingCanvas() {
-          for (const id of ["drawingCanvas", "onionCanvas"]) {
-            const c = $(id);
-            if (c.width !== dims.w || c.height !== dims.h) {
-              c.width = dims.w;
-              c.height = dims.h;
-            }
-          }
-        }
-        function clearDrawing() {
-          const c = $("drawingCanvas");
-          c.getContext("2d").clearRect(0, 0, c.width, c.height);
-        }
-        function paintImageOnCanvas(src, c, token, tint) {
-          let im = imgCache.get(src);
-          if (!im) {
-            im = new Image();
-            im.src = src;
-            imgCache.set(src, im);
-          }
-          const go = () => {
-            if (token !== drawToken) return;
-            const x = c.getContext("2d");
-            x.clearRect(0, 0, c.width, c.height);
-            x.drawImage(im, 0, 0, c.width, c.height);
-            if (tint) {
-              x.globalCompositeOperation = "source-in";
-              x.fillStyle = "#2f7bff";
-              x.fillRect(0, 0, c.width, c.height);
-              x.globalCompositeOperation = "source-over";
-            }
-          };
-          if (im.complete && im.naturalWidth) go();
-          else {
-            c.getContext("2d").clearRect(0, 0, c.width, c.height);
-            im.addEventListener("load", go, { once: true });
-          }
-        }
-        function loadDrawingFrame(i) {
-          sizeDrawingCanvas();
-          const token = ++drawToken;
-          dirty = false;
-          const f = frames[i],
-            prev = frames[i - 1],
-            oc = $("onionCanvas");
-          if (f && f.draw)
-            paintImageOnCanvas(f.draw, $("drawingCanvas"), token);
-          else clearDrawing();
-          if (onionEnabled && prev && prev.draw)
-            paintImageOnCanvas(prev.draw, oc, token, true);
-          else oc.getContext("2d").clearRect(0, 0, oc.width, oc.height);
-          oc.hidden = !onionEnabled || $("drawingCanvas").hidden;
-        }
-        function commitDrawing() {
-          clearTimeout(saveTimer);
-          if (!dirty || !activeId) return false;
-          const src = $("drawingCanvas").toDataURL("image/png");
-          if (!frames.length) {
-            if (!drawing) return false;
-            frames.push(newFrame("Frame 1", null, src));
-            current = 0;
-            dirty = false;
-            renderFrames();
-          } else if (frames[current]) {
-            frames[current].draw = src;
-            dirty = false;
-          } else return false;
-          saveGroup();
-          return true;
-        }
-        function autosave() {
-          dirty = true;
-          clearTimeout(saveTimer);
-          saveTimer = setTimeout(() => {
-            if (commitDrawing())
-              $("status").textContent = `Autosaved · Frame ${current + 1}`;
-          }, 350);
-        }
-        function deleteDrawing() {
-          const f = frames[current];
-          clearTimeout(saveTimer);
-          dirty = false;
-          if (!f || !f.draw) {
-            clearDrawing();
-            toast("Nothing drawn on this frame", "info");
-            return;
-          }
-          const prev = f.draw;
-          f.draw = null;
-          loadDrawingFrame(current);
-          saveGroup();
-          toast("Drawing deleted", "info", {
-            action: {
-              label: "Undo",
-              fn: () => {
-                f.draw = prev;
-                if (frames[current] === f) loadDrawingFrame(current);
-                saveGroup();
-              },
-            },
-          });
-        }
-        function drawingPoint(e) {
-          const r = $("drawingCanvas").getBoundingClientRect();
-          return {
-            x: ((e.clientX - r.left) * dims.w) / r.width,
-            y: ((e.clientY - r.top) * dims.h) / r.height,
-          };
-        }
-        function setDrawMode(mode) {
-          drawMode = mode;
-          $("penBtn").classList.toggle("active-tool", mode === "pen");
-          $("eraserBtn").classList.toggle("active-tool", mode === "eraser");
-          $("drawingCanvas").style.cursor =
-            mode === "eraser" ? "cell" : "crosshair";
-        }
-        async function nextDrawingFrame() {
-          if (!drawing) return;
-          commitDrawing();
-          frames.push(newFrame(`Frame ${frames.length + 1}`, null, null));
-          current = frames.length - 1;
-          renderFrames();
-          if (await saveGroup())
-            $("status").textContent = `New frame ${current + 1}`;
-        }
-        $("drawingCanvas").addEventListener("pointerdown", (e) => {
-          if (!drawing || $("drawingCanvas").hidden || timer !== null) return;
-          e.preventDefault();
-          isDrawing = true;
-          dirty = true;
-          lastPoint = drawingPoint(e);
-          $("drawingCanvas").setPointerCapture(e.pointerId);
-          const ctx = $("drawingCanvas").getContext("2d");
-          ctx.beginPath();
-          ctx.arc(
-            lastPoint.x,
-            lastPoint.y,
-            Math.max(1, Number($("penSize").value) / 2),
-            0,
-            Math.PI * 2,
-          );
-          ctx.globalCompositeOperation =
-            drawMode === "eraser" ? "destination-out" : "source-over";
-          ctx.fillStyle = drawMode === "eraser" ? "#000" : $("penColor").value;
-          ctx.fill();
-        });
-        $("drawingCanvas").addEventListener("pointermove", (e) => {
-          if (!isDrawing) return;
-          e.preventDefault();
-          const p = drawingPoint(e),
-            ctx = $("drawingCanvas").getContext("2d");
-          ctx.beginPath();
-          ctx.moveTo(lastPoint.x, lastPoint.y);
-          ctx.lineTo(p.x, p.y);
-          ctx.lineWidth = Number($("penSize").value);
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.globalCompositeOperation =
-            drawMode === "eraser" ? "destination-out" : "source-over";
-          ctx.strokeStyle =
-            drawMode === "eraser" ? "#000" : $("penColor").value;
-          ctx.stroke();
-          lastPoint = p;
-        });
-        ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) =>
-          $("drawingCanvas").addEventListener(ev, () => {
-            const was = isDrawing;
-            isDrawing = false;
-            lastPoint = null;
-            if (was) autosave();
-          }),
-        );
-        $("penBtn").onclick = () => setDrawMode("pen");
-        $("eraserBtn").onclick = () => setDrawMode("eraser");
-        $("penSize").oninput = (e) =>
-          ($("penSizeValue").textContent = e.target.value + " px");
-        $("penColor").oninput = () => setDrawMode("pen");
-        $("colorPalette").addEventListener("click", (e) => {
-          const b = e.target.closest("[data-color]");
-          if (!b) return;
-          $("penColor").value = b.dataset.color;
-          setDrawMode("pen");
-        });
-        $("onionBtn").onclick = () => {
-          commitDrawing();
-          onionEnabled = !onionEnabled;
-          $("onionBtn").textContent = onionEnabled
-            ? "◉ Onion on"
-            : "◯ Onion off";
-          $("onionBtn").setAttribute("aria-pressed", String(onionEnabled));
-          loadDrawingFrame(current);
-        };
-        $("clearCanvasBtn").onclick = deleteDrawing;
-        $("delFrameDrawBtn").onclick = () => $("deleteFrameBtn").click();
-        $("nextDrawingBtn").onclick = nextDrawingFrame;
-        function renderGroups() {
-          const box = $("groupList");
-          box.innerHTML = "";
-          groups
-            .sort((a, b) => (b.updated || 0) - (a.updated || 0))
-            .forEach((g) => {
-              const b = document.createElement("button");
-              b.className = "group" + (g.id === activeId ? " active" : "");
-              const name = document.createElement("span"),
-                count = document.createElement("small");
-              name.textContent = g.name;
-              count.textContent =
-                (g.frames || []).length +
-                " frames · " +
-                (LABEL[g.type] || "Images");
-              b.append(name, count);
-              b.onclick = () => switchGroup(g.id);
-              box.append(b);
-            });
-          if (!groups.length)
-            box.innerHTML =
-              '<div class="empty-library">No saved groups yet.</div>';
-        }
-        async function switchGroup(id) {
-          commitDrawing();
-          if (dbPromise) await flushSave();
-          stop();
-          activeId = id;
-          const g = groups.find((x) => x.id === id);
-          frames = g ? g.frames || [] : [];
-          drawing = !!(g && g.type === "drawing");
-          current = 0;
-          resetEdit();
+      if (best && bd <= 0.5 / fps) { f.draw = best.draw; used.add(best); }
+      out.push(f);
+      t.update(`Splitting video… ${i + 1}/${n}`);
+    }
+    return { frames: out, capped, w: v.videoWidth, h: v.videoHeight };
+  } finally {
+    t.close();
+    URL.revokeObjectURL(url);
+  }
+}
+async function applySplit(g, blob, fps, old) {
+  try {
+    const r = await splitVideo(blob, fps, old), sc = Math.min(1, 960 / Math.max(r.w, r.h));
+    g.w = Math.round(r.w * sc);
+    g.h = Math.round(r.h * sc);
+    g.fps = fps;
+    frames = g.frames = r.frames;
+    current = Math.min(current, frames.length - 1);
+    if (!old.length) current = 0;
+    setGroupMode();
+    render();
+    if (await saveGroup()) toast(`Split into ${r.frames.length} frames at ${fps} FPS` + (r.capped ? ` (limited to ${MAXF} frames)` : ""), "success");
+  } catch (e) {
+    toast(e.message || "Video split failed", "error");
+  }
+}
+async function resplitVideo(n) {
+  const g = curGroup();
+  let b = vmem[g.id];
+  if (!b) { try { b = await vget(g.id); } catch (e) {} }
+  if (!b) {
+    $("fps").value = g.fps;
+    speed();
+    toast("Original video not found on this device. Add the video again to change FPS.", "error");
+    return;
+  }
+  if (frames.some((f) => f.draw) && !(await ask({ title: `Re-split at ${n} FPS?`, message: "Frames will be rebuilt. Drawings stay on frames at matching times; drawings on removed frames are lost.", ok: "Re-split" }))) {
+    $("fps").value = g.fps;
+    speed();
+    return;
+  }
+  commitDrawing();
+  await applySplit(g, b, n, frames);
+}
+function stop() {
+  if (timer !== null) clearInterval(timer);
+  timer = null;
+  $("forwardBtn").textContent = "▶ Play";
+  $("backBtn").textContent = "◀ Play reverse";
+  $("forwardBtn").classList.remove("held");
+  $("backBtn").classList.remove("held");
+}
+function speed() {
+  let n = Math.max(1, Math.min(60, Number($("fps").value) || 8));
+  $("fps").value = n;
+  $("speedLabel").textContent = `${n} FPS · ${Math.round(1000 / n)} ms`;
+  return n;
+}
+function resetEdit() {
+  edit = { rotation: 0, flip: false, brightness: 100, contrast: 100 };
+  $("brightness").value = 100;
+  $("contrast").value = 100;
+}
+function applyFilter() {
+  if (!frames[current]) return;
+  {
+    const t = [];
+    if (edit.rotation) t.push(`rotate(${edit.rotation}deg)`);
+    if (edit.flip) t.push("scaleX(-1)");
+    const ep = $("editPreview");
+    ep.style.transform = t.join(" ") || "none";
+    ep.style.filter = `brightness(${edit.brightness}%) contrast(${edit.contrast}%)`;
+  }
+  const transforms = [];
+  if (edit.rotation) transforms.push(`rotate(${edit.rotation}deg)`);
+  if (edit.flip) transforms.push("scaleX(-1)");
+  $("preview").style.transform = transforms.join(" ") || "none";
+  $("preview").style.filter = `brightness(${edit.brightness}%) contrast(${edit.contrast}%)`;
+}
+const on_ = () => !!curGroup() && (drawing || canDraw);
+function show(i, opts = {}) {
+  commitDrawing();
+  {
+    const on = !!curGroup() && (drawing || (canDraw && frames.length > 0)); /* drawing groups always; image/video groups only when switched on */
+    $("drawingCanvas").hidden = !on;
+    $("onionCanvas").hidden = !on || !onionEnabled;
+    $("drawToolbar").hidden = !on;
+  }
+  if (!frames.length) {
+    $("preview").hidden = true;
+    $("editPreview").hidden = true;
+    $("editPreviewEmpty").hidden = false;
+    $("empty").hidden = drawing;
+    $("counter").textContent = "0 / 0";
+    $("frameName").value = "";
+    if (drawing) { clearDrawing(); $("onionCanvas").getContext("2d").clearRect(0, 0, 9999, 9999); }
+    $("scrubber").max = 0;
+    $("scrubber").value = 0;
+    updateButtons();
+    return;
+  }
+  current = Math.max(0, Math.min(frames.length - 1, i));
+  const f = frames[current];
+  {
+    const ep = f.src || f.draw;
+    $("editPreview").hidden = !ep;
+    if (ep) $("editPreview").src = ep;
+    $("editPreviewEmpty").hidden = !!ep;
+  }
+  $("counter").textContent = `${current + 1} / ${frames.length}`;
+  $("scrubber").max = frames.length - 1;
+  $("scrubber").value = current;
+  $("frameName").value = f.name || "";
+  edit = { rotation: f.rotation || 0, flip: !!f.flip, brightness: f.brightness ?? 100, contrast: f.contrast ?? 100 };
+  $("brightness").value = edit.brightness;
+  $("contrast").value = edit.contrast;
+  [...$("frames").children].forEach((el, n) => el.classList.toggle("active", n === current));
+  {
+    const sb = !!f.src;
+    $("preview").hidden = !sb;
+    if (sb) $("preview").src = f.src;
+    $("empty").hidden = true;
+    if (on_()) loadDrawingFrame(current);
+    applyFilter();
+  }
+  if (opts.scroll) {
+    const active = $("frames").children[current];
+    if (active) active.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  updateButtons();
+}
+function updateButtons() {
+  const has = frames.length > 0;
+  ["firstBtn", "prevBtn", "nextBtn", "lastBtn", "forwardBtn", "backBtn", "sortBtn", "exportBtn", "exportVideoBtn", "deleteFrameBtn", "duplicateBtn", "rotateBtn", "flipBtn", "resetEditBtn", "applyNameBtn"].forEach((id) => { if ($(id)) $(id).disabled = !has; });
+  $("prevBtn").disabled = !has || current === 0;
+  $("firstBtn").disabled = !has || current === 0;
+  $("nextBtn").disabled = !has || current === frames.length - 1;
+  $("lastBtn").disabled = !has || current === frames.length - 1;
+  $("scrubber").disabled = !has;
+  $("allCount").textContent = `${frames.length} frames · Drag to rearrange`;
+}
+function reorder(from, to) {
+  commitDrawing();
+  if (from < 0 || to < 0 || from === to || from >= frames.length || to >= frames.length) return;
+  const item = frames.splice(from, 1)[0];
+  frames.splice(to, 0, item);
+  if (current === from) current = to;
+  else if (from < current && to >= current) current--;
+  else if (from > current && to <= current) current++;
+  render();
+  saveGroup();
+}
+function renderFrames() {
+  const box = $("frames");
+  box.innerHTML = "";
+  frames.forEach((f, i) => {
+    const el = document.createElement("div");
+    el.className = "frame" + (i === current ? " active" : "");
+    el.draggable = true;
+    el.dataset.index = i;
+    const hb = false, th = document.createElement("div");
+    th.className = "thumb" + (!f.src || hb ? " white" : "");
+    if (f.src && !hb) { const a = document.createElement("img"); a.loading = "lazy"; a.decoding = "async"; a.src = f.src; th.append(a); }
+    if (f.draw && canDraw) { const d = document.createElement("img"); d.decoding = "async"; d.src = f.draw; th.append(d); }
+    const label = document.createElement("span");
+    label.className = "fname";
+    label.textContent = f.name || `Frame ${i + 1}`;
+    el.append(th, label);
+    el.addEventListener("click", () => {
+      if (suppressFrameClick) { suppressFrameClick = false; return; }
+      stop();
+      show(i);
+    });
+    el.addEventListener("dragstart", (e) => {
+      dragFrom = i;
+      el.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", String(i));
+    });
+    el.addEventListener("dragend", () => {
+      dragFrom = -1;
+      el.classList.remove("dragging");
+      [...box.children].forEach((x) => x.classList.remove("over"));
+    });
+    el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("over"); });
+    el.addEventListener("dragleave", () => el.classList.remove("over"));
+    el.addEventListener("drop", (e) => { e.preventDefault(); reorder(dragFrom, i); });
+    // Pointer-based reordering also works on touch screens.
+    el.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      touchDrag = { from: i, x: e.clientX, y: e.clientY, moved: false };
+      el.setPointerCapture?.(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!touchDrag || touchDrag.from !== i) return;
+      if (Math.hypot(e.clientX - touchDrag.x, e.clientY - touchDrag.y) > 10) { touchDrag.moved = true; el.classList.add("dragging"); }
+    });
+    el.addEventListener("pointerup", (e) => {
+      if (!touchDrag || touchDrag.from !== i) return;
+      const state = touchDrag;
+      touchDrag = null;
+      el.classList.remove("dragging");
+      if (state.moved) {
+        suppressFrameClick = true;
+        const target = document.elementFromPoint(e.clientX, e.clientY)?.closest(".frame");
+        if (target) reorder(state.from, Number(target.dataset.index));
+        setTimeout(() => { suppressFrameClick = false; }, 350);
+      }
+    });
+    el.addEventListener("pointercancel", () => { touchDrag = null; el.classList.remove("dragging"); });
+    box.append(el);
+  });
+  show(current);
+}
+function render() { renderFrames(); show(current); }
+const IMG_EXT = /\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|tiff?|jfif|heic|heif)$/i;
+const MAX_SIDE = 1920; /* larger images are scaled down so any number of frames stays usable */
+function showLoader(total) {
+  const ov = $("loadOverlay");
+  ov.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "ask-card";
+  card.innerHTML = '<h3>Importing images</h3><p id="ldText">Preparing…</p><div class="loadbar"><i id="ldBar"></i></div><div class="ask-actions"><button type="button" id="ldCancel">Stop &amp; keep what is loaded</button></div>';
+  ov.append(card);
+  ov.hidden = false;
+  const st = {
+    cancelled: false,
+    start(i, name) { $("ldText").textContent = `Loading ${i + 1} of ${total} · ${name}`; },
+    done(n) { $("ldBar").style.width = Math.round((n / total) * 100) + "%"; },
+    close() { ov.hidden = true; ov.innerHTML = ""; },
+  };
+  $("ldCancel").onclick = () => { st.cancelled = true; $("ldText").textContent = "Stopping…"; };
+  return st;
+}
+async function importImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await loadImg(url);
+    const w = im.naturalWidth || im.width || 960, h = im.naturalHeight || im.height || 960, m = Math.max(w, h);
+    if (m <= MAX_SIDE && file.size <= 1500000) return { src: await readData(file), w, h };
+    const sc = Math.min(1, MAX_SIDE / m), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * sc));
+    c.height = Math.max(1, Math.round(h * sc));
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+    const jpeg = /jpe?g/i.test(file.type || file.name);
+    return { src: jpeg ? c.toDataURL("image/jpeg", 0.9) : c.toDataURL("image/webp", 0.92), w, h };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function addFiles(list) {
+  const all = [...list];
+  $("imageFiles").value = "";
+  $("imageFolder").value = "";
+  if (drawing || curGroup()?.type === "video") {
+    toast(drawing ? "This is a drawing group. Use the canvas to create frames." : "This is a video group. Use “Add video” instead.", "info");
+    return;
+  }
+  if (!activeId) { toast("Create a group first.", "info"); tab("collectionSection"); return; }
+  /* no limit on how many images; the batch is sorted by filename (natural number order) */
+  const files = all.filter((f) => (f.type && f.type.startsWith("image/")) || IMG_EXT.test(f.name)).sort((a, b) => nameCollator.compare(a.name, b.name));
+  if (!files.length) { toast("No image files found in that selection.", "warn"); return; }
+  stop();
+  const wasSorted = isNameSorted(frames), curId = currentFrame() && currentFrame().id;
+  const ld = showLoader(files.length), failed = [];
+  let added = 0;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      if (ld.cancelled) break;
+      const file = files[i];
+      ld.start(i, file.name);
+      try {
+        const r = await importImage(file);
+        if (!frames.length) {
+          const g = curGroup(), sc = Math.min(1, 960 / Math.max(r.w, r.h));
+          g.w = Math.round(r.w * sc);
+          g.h = Math.round(r.h * sc);
           setGroupMode();
-          renderGroups();
-          render();
-          $("status").textContent = g
-            ? `Opened “${g.name}”`
-            : "No group selected";
         }
-        async function createGroup() {
-          const r = await ask({
-            title: "New group",
-            message: "Name it, then choose what you want to animate.",
-            input: "New animation",
-            ok: "Create",
-            choices: [
-              {
-                value: "images",
-                icon: "🖼",
-                label: "Images",
-                hint: "Upload image frames",
-              },
-              {
-                value: "video",
-                icon: "🎞",
-                label: "Video",
-                hint: "Split a clip into frames",
-              },
-              {
-                value: "drawing",
-                icon: "✏",
-                label: "Drawing",
-                hint: "Draw frame by frame",
-              },
-            ],
-          });
-          if (!r) return;
-          const g = makeGroup(r.value);
-          g.type = r.choice;
-          groups.push(g);
-          if (!(await putGroup(g))) {
-            groups = groups.filter((x) => x.id !== g.id);
-            return;
-          }
-          await switchGroup(g.id);
-          tab("stageSection");
-          toast(
-            r.choice === "video"
-              ? "Group created · tap “Add video” to split a clip into frames"
-              : r.choice === "drawing"
-                ? "Group created · start drawing, it autosaves"
-                : "Group created · tap “Add image frames”",
-            "success",
-          );
-        }
-        async function addVideo(file) {
-          const g = curGroup();
-          if (!g || g.type !== "video" || !file) return;
-          if (
-            frames.some((f) => f.draw || f.src) &&
-            !(await ask({
-              title: "Replace video?",
-              message:
-                "This replaces the current video and its frames, including any drawings.",
-              ok: "Replace",
-              danger: true,
-            }))
-          )
-            return;
-          stop();
-          const fps = speed();
-          vmem[g.id] = file;
-          try {
-            await vput(g.id, file);
-          } catch (e) {
-            toast(
-              "Could not store the video on this device; FPS changes will only work this session.",
-              "warn",
-            );
-          }
-          await applySplit(g, file, fps, []);
-        }
-        async function splitVideo(blob, fps, old) {
-          const url = URL.createObjectURL(blob),
-            v = document.createElement("video");
-          v.muted = true;
-          v.playsInline = true;
-          v.preload = "auto";
-          v.src = url;
-          const t = toast("Reading video…", "info", { sticky: true });
-          try {
-            await new Promise((ok, no) => {
-              v.onloadeddata = ok;
-              v.onerror = () =>
-                no(new Error("This video could not be read by the browser"));
-            });
-            const dur = v.duration;
-            if (!isFinite(dur) || dur <= 0)
-              throw new Error("Could not read the video length");
-            let n = Math.max(1, Math.floor(dur * fps)),
-              capped = false;
-            if (n > MAXF) {
-              n = MAXF;
-              capped = true;
-            }
-            const sc = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)),
-              w = Math.round(v.videoWidth * sc),
-              h = Math.round(v.videoHeight * sc);
-            const c = document.createElement("canvas");
-            c.width = w;
-            c.height = h;
-            const x = c.getContext("2d"),
-              out = [],
-              used = new Set();
-            for (let i = 0; i < n; i++) {
-              const time = Math.max(0, Math.min(i / fps + 0.001, dur - 0.001));
-              await new Promise((r) => {
-                v.onseeked = r;
-                v.currentTime = time;
-              });
-              x.drawImage(v, 0, 0, w, h);
-              const f = newFrame(
-                `Frame ${i + 1}`,
-                c.toDataURL("image/jpeg", 0.72),
-              );
-              f.t = time;
-              let best = null,
-                bd = 1e9;
-              for (const o of old)
-                if (o.draw && !used.has(o)) {
-                  const d = Math.abs((o.t || 0) - time);
-                  if (d < bd) {
-                    bd = d;
-                    best = o;
-                  }
-                }
-              if (best && bd <= 0.5 / fps) {
-                f.draw = best.draw;
-                used.add(best);
-              }
-              out.push(f);
-              t.update(`Splitting video… ${i + 1}/${n}`);
-            }
-            return { frames: out, capped, w: v.videoWidth, h: v.videoHeight };
-          } finally {
-            t.close();
-            URL.revokeObjectURL(url);
-          }
-        }
-        async function applySplit(g, blob, fps, old) {
-          try {
-            const r = await splitVideo(blob, fps, old),
-              sc = Math.min(1, 960 / Math.max(r.w, r.h));
-            g.w = Math.round(r.w * sc);
-            g.h = Math.round(r.h * sc);
-            g.fps = fps;
-            frames = g.frames = r.frames;
-            current = Math.min(current, frames.length - 1);
-            if (!old.length) current = 0;
-            setGroupMode();
-            render();
-            if (await saveGroup())
-              toast(
-                `Split into ${r.frames.length} frames at ${fps} FPS` +
-                  (r.capped ? ` (limited to ${MAXF} frames)` : ""),
-                "success",
-              );
-          } catch (e) {
-            toast(e.message || "Video split failed", "error");
-          }
-        }
-        async function resplitVideo(n) {
-          const g = curGroup();
-          let b = vmem[g.id];
-          if (!b) {
-            try {
-              b = await vget(g.id);
-            } catch (e) {}
-          }
-          if (!b) {
-            $("fps").value = g.fps;
-            speed();
-            toast(
-              "Original video not found on this device. Add the video again to change FPS.",
-              "error",
-            );
-            return;
-          }
-          if (
-            frames.some((f) => f.draw) &&
-            !(await ask({
-              title: `Re-split at ${n} FPS?`,
-              message:
-                "Frames will be rebuilt. Drawings stay on frames at matching times; drawings on removed frames are lost.",
-              ok: "Re-split",
-            }))
-          ) {
-            $("fps").value = g.fps;
-            speed();
-            return;
-          }
-          commitDrawing();
-          await applySplit(g, b, n, frames);
-        }
-        function stop() {
-          if (timer !== null) clearInterval(timer);
-          timer = null;
-          $("forwardBtn").textContent = "▶ Play";
-          $("backBtn").textContent = "◀ Play reverse";
-          $("forwardBtn").classList.remove("held");
-          $("backBtn").classList.remove("held");
-        }
-        function speed() {
-          let n = Math.max(1, Math.min(60, Number($("fps").value) || 8));
-          $("fps").value = n;
-          $("speedLabel").textContent = `${n} FPS · ${Math.round(1000 / n)} ms`;
-          return n;
-        }
-        function resetEdit() {
-          edit = { rotation: 0, flip: false, brightness: 100, contrast: 100 };
-          $("brightness").value = 100;
-          $("contrast").value = 100;
-        }
-        function applyFilter() {
-          if (!frames[current]) return;
-          {
-            const t = [];
-            if (edit.rotation) t.push(`rotate(${edit.rotation}deg)`);
-            if (edit.flip) t.push("scaleX(-1)");
-            const ep = $("editPreview");
-            ep.style.transform = t.join(" ") || "none";
-            ep.style.filter = `brightness(${edit.brightness}%) contrast(${edit.contrast}%)`;
-          }
-          const transforms = [];
-          if (edit.rotation) transforms.push(`rotate(${edit.rotation}deg)`);
-          if (edit.flip) transforms.push("scaleX(-1)");
-          $("preview").style.transform = transforms.join(" ") || "none";
-          $("preview").style.filter =
-            `brightness(${edit.brightness}%) contrast(${edit.contrast}%)`;
-        }
-        function show(i, opts = {}) {
-          commitDrawing();
-          {
-            const on =
-              !!curGroup() &&
-              drawing; /* drawing tools exist only in drawing groups */
-            $("drawingCanvas").hidden = !on;
-            $("onionCanvas").hidden = !on || !onionEnabled;
-            $("drawToolbar").hidden = !on;
-          }
-          if (!frames.length) {
-            $("preview").hidden = true;
-            $("editPreview").hidden = true;
-            $("editPreviewEmpty").hidden = false;
-            $("empty").hidden = drawing;
-            $("counter").textContent = "0 / 0";
-            $("frameName").value = "";
-            if (drawing) {
-              clearDrawing();
-              $("onionCanvas").getContext("2d").clearRect(0, 0, 9999, 9999);
-            }
-            $("scrubber").max = 0;
-            $("scrubber").value = 0;
-            updateButtons();
-            return;
-          }
-          current = Math.max(0, Math.min(frames.length - 1, i));
-          const f = frames[current];
-          {
-            const ep = f.src || f.draw;
-            $("editPreview").hidden = !ep;
-            if (ep) $("editPreview").src = ep;
-            $("editPreviewEmpty").hidden = !!ep;
-          }
-          $("counter").textContent = `${current + 1} / ${frames.length}`;
-          $("scrubber").max = frames.length - 1;
-          $("scrubber").value = current;
-          $("frameName").value = f.name || "";
-          edit = {
-            rotation: f.rotation || 0,
-            flip: !!f.flip,
-            brightness: f.brightness ?? 100,
-            contrast: f.contrast ?? 100,
-          };
-          $("brightness").value = edit.brightness;
-          $("contrast").value = edit.contrast;
-          [...$("frames").children].forEach((el, n) =>
-            el.classList.toggle("active", n === current),
-          );
-          {
-            const sb = !!f.src;
-            $("preview").hidden = !sb;
-            if (sb) $("preview").src = f.src;
-            $("empty").hidden = true;
-            if (drawing) loadDrawingFrame(current);
-            applyFilter();
-          }
-          if (opts.scroll) {
-            const active = $("frames").children[current];
-            if (active)
-              active.scrollIntoView({ block: "nearest", inline: "nearest" });
-          }
-          updateButtons();
-        }
-        function updateButtons() {
-          const has = frames.length > 0;
-          [
-            "firstBtn",
-            "prevBtn",
-            "nextBtn",
-            "lastBtn",
-            "forwardBtn",
-            "backBtn",
-            "sortBtn",
-            "exportBtn",
-            "exportVideoBtn",
-            "deleteFrameBtn",
-            "duplicateBtn",
-            "rotateBtn",
-            "flipBtn",
-            "resetEditBtn",
-            "applyNameBtn",
-          ].forEach((id) => {
-            if ($(id)) $(id).disabled = !has;
-          });
-          $("prevBtn").disabled = !has || current === 0;
-          $("firstBtn").disabled = !has || current === 0;
-          $("nextBtn").disabled = !has || current === frames.length - 1;
-          $("lastBtn").disabled = !has || current === frames.length - 1;
-          $("scrubber").disabled = !has;
-          $("allCount").textContent =
-            `${frames.length} frames · Drag to rearrange`;
-        }
-        function reorder(from, to) {
-          commitDrawing();
-          if (
-            from < 0 ||
-            to < 0 ||
-            from === to ||
-            from >= frames.length ||
-            to >= frames.length
-          )
-            return;
-          const item = frames.splice(from, 1)[0];
-          frames.splice(to, 0, item);
-          if (current === from) current = to;
-          else if (from < current && to >= current) current--;
-          else if (from > current && to <= current) current++;
-          render();
-          saveGroup();
-        }
-        function renderFrames() {
-          const box = $("frames");
-          box.innerHTML = "";
-          frames.forEach((f, i) => {
-            const el = document.createElement("div");
-            el.className = "frame" + (i === current ? " active" : "");
-            el.draggable = true;
-            el.dataset.index = i;
-            const hb = false,
-              th = document.createElement("div");
-            th.className = "thumb" + (!f.src || hb ? " white" : "");
-            if (f.src && !hb) {
-              const a = document.createElement("img");
-              a.loading = "lazy";
-              a.decoding = "async";
-              a.src = f.src;
-              th.append(a);
-            }
-            if (f.draw && drawing) {
-              const d = document.createElement("img");
-              d.decoding = "async";
-              d.src = f.draw;
-              th.append(d);
-            }
-            const label = document.createElement("span");
-            label.className = "fname";
-            label.textContent = f.name || `Frame ${i + 1}`;
-            el.append(th, label);
-            el.addEventListener("click", () => {
-              if (suppressFrameClick) {
-                suppressFrameClick = false;
-                return;
-              }
-              stop();
-              show(i);
-            });
-            el.addEventListener("dragstart", (e) => {
-              dragFrom = i;
-              el.classList.add("dragging");
-              e.dataTransfer.effectAllowed = "move";
-              e.dataTransfer.setData("text/plain", String(i));
-            });
-            el.addEventListener("dragend", () => {
-              dragFrom = -1;
-              el.classList.remove("dragging");
-              [...box.children].forEach((x) => x.classList.remove("over"));
-            });
-            el.addEventListener("dragover", (e) => {
-              e.preventDefault();
-              el.classList.add("over");
-            });
-            el.addEventListener("dragleave", () => el.classList.remove("over"));
-            el.addEventListener("drop", (e) => {
-              e.preventDefault();
-              reorder(dragFrom, i);
-            });
-            // Pointer-based reordering also works on touch screens.
-            el.addEventListener("pointerdown", (e) => {
-              if (e.pointerType === "mouse") return;
-              touchDrag = { from: i, x: e.clientX, y: e.clientY, moved: false };
-              el.setPointerCapture?.(e.pointerId);
-            });
-            el.addEventListener("pointermove", (e) => {
-              if (!touchDrag || touchDrag.from !== i) return;
-              if (
-                Math.hypot(e.clientX - touchDrag.x, e.clientY - touchDrag.y) >
-                10
-              ) {
-                touchDrag.moved = true;
-                el.classList.add("dragging");
-              }
-            });
-            el.addEventListener("pointerup", (e) => {
-              if (!touchDrag || touchDrag.from !== i) return;
-              const state = touchDrag;
-              touchDrag = null;
-              el.classList.remove("dragging");
-              if (state.moved) {
-                suppressFrameClick = true;
-                const target = document
-                  .elementFromPoint(e.clientX, e.clientY)
-                  ?.closest(".frame");
-                if (target) reorder(state.from, Number(target.dataset.index));
-                setTimeout(() => {
-                  suppressFrameClick = false;
-                }, 350);
-              }
-            });
-            el.addEventListener("pointercancel", () => {
-              touchDrag = null;
-              el.classList.remove("dragging");
-            });
-            box.append(el);
-          });
-          show(current);
-        }
-        function render() {
-          renderFrames();
-          show(current);
-        }
-        const IMG_EXT =
-          /\.(png|jpe?g|gif|webp|bmp|avif|svg|ico|tiff?|jfif|heic|heif)$/i;
-        const MAX_SIDE = 1920; /* larger images are scaled down so any number of frames stays usable */
-        function showLoader(total) {
-          const ov = $("loadOverlay");
-          ov.innerHTML = "";
-          const card = document.createElement("div");
-          card.className = "ask-card";
-          card.innerHTML =
-            '<h3>Importing images</h3><p id="ldText">Preparing…</p><div class="loadbar"><i id="ldBar"></i></div><div class="ask-actions"><button type="button" id="ldCancel">Stop &amp; keep what is loaded</button></div>';
-          ov.append(card);
-          ov.hidden = false;
-          const st = {
-            cancelled: false,
-            start(i, name) {
-              $("ldText").textContent =
-                `Loading ${i + 1} of ${total} · ${name}`;
-            },
-            done(n) {
-              $("ldBar").style.width = Math.round((n / total) * 100) + "%";
-            },
-            close() {
-              ov.hidden = true;
-              ov.innerHTML = "";
-            },
-          };
-          $("ldCancel").onclick = () => {
-            st.cancelled = true;
-            $("ldText").textContent = "Stopping…";
-          };
-          return st;
-        }
-        async function importImage(file) {
-          const url = URL.createObjectURL(file);
-          try {
-            const im = await loadImg(url);
-            const w = im.naturalWidth || im.width || 960,
-              h = im.naturalHeight || im.height || 960,
-              m = Math.max(w, h);
-            if (m <= MAX_SIDE && file.size <= 1500000)
-              return { src: await readData(file), w, h };
-            const sc = Math.min(1, MAX_SIDE / m),
-              c = document.createElement("canvas");
-            c.width = Math.max(1, Math.round(w * sc));
-            c.height = Math.max(1, Math.round(h * sc));
-            c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-            const jpeg = /jpe?g/i.test(file.type || file.name);
-            return {
-              src: jpeg
-                ? c.toDataURL("image/jpeg", 0.9)
-                : c.toDataURL("image/webp", 0.92),
-              w,
-              h,
-            };
-          } finally {
-            URL.revokeObjectURL(url);
-          }
-        }
-        async function addFiles(list) {
-          const all = [...list];
-          $("imageFiles").value = "";
-          $("imageFolder").value = "";
-          if (drawing || curGroup()?.type === "video") {
-            toast(
-              drawing
-                ? "This is a drawing group. Use the canvas to create frames."
-                : "This is a video group. Use “Add video” instead.",
-              "info",
-            );
-            return;
-          }
-          if (!activeId) {
-            toast("Create a group first.", "info");
-            tab("collectionSection");
-            return;
-          }
-          /* no limit on how many images; the batch is sorted by filename (natural number order) */
-          const files = all
-            .filter(
-              (f) =>
-                (f.type && f.type.startsWith("image/")) || IMG_EXT.test(f.name),
-            )
-            .sort((a, b) => nameCollator.compare(a.name, b.name));
-          if (!files.length) {
-            toast("No image files found in that selection.", "warn");
-            return;
-          }
-          stop();
-          const wasSorted = isNameSorted(frames),
-            curId = currentFrame() && currentFrame().id;
-          const ld = showLoader(files.length),
-            failed = [];
-          let added = 0;
-          try {
-            for (let i = 0; i < files.length; i++) {
-              if (ld.cancelled) break;
-              const file = files[i];
-              ld.start(i, file.name);
-              try {
-                const r = await importImage(file);
-                if (!frames.length) {
-                  const g = curGroup(),
-                    sc = Math.min(1, 960 / Math.max(r.w, r.h));
-                  g.w = Math.round(r.w * sc);
-                  g.h = Math.round(r.h * sc);
-                  setGroupMode();
-                }
-                frames.push({
-                  id: uid(),
-                  name: file.name,
-                  src: r.src,
-                  rotation: 0,
-                  flip: false,
-                  brightness: 100,
-                  contrast: 100,
-                });
-                added++;
-              } catch (e) {
-                failed.push(file.name);
-              }
-              ld.done(i + 1);
-              if (i % 2 === 1)
-                await new Promise((r) =>
-                  setTimeout(r, 0),
-                ); /* let the progress bar paint */
-            }
-          } finally {
-            ld.close();
-          }
-          /* if the group was still in name order (not manually rearranged), keep the whole group in order */
-          if (wasSorted) {
-            frames.sort(byName);
-            if (curId) {
-              const i = frames.findIndex((f) => f.id === curId);
-              if (i >= 0) current = i;
-            }
-          }
-          render();
-          await saveGroup();
-          $("status").textContent =
-            `${frames.length} frames in this group` +
-            (wasSorted ? " · ordered by filename" : "");
-          const skipped = all.length - files.length;
-          if (added)
-            toast(
-              `Added ${added} image${added === 1 ? "" : "s"}` +
-                (ld.cancelled ? " (stopped early)" : ""),
-              "success",
-            );
-          if (failed.length || skipped)
-            toast(
-              `${failed.length + skipped} file${failed.length + skipped === 1 ? "" : "s"} skipped (not a readable image).`,
-              "warn",
-              { ms: 5000 },
-            );
-          if (added) tab("framesSection");
-        }
-        function readData(file) {
-          return new Promise((res, rej) => {
-            const r = new FileReader();
-            r.onload = () => res(r.result);
-            r.onerror = rej;
-            r.readAsDataURL(file);
-          });
-        }
-        function currentFrame() {
-          return frames[current];
-        }
-        function updateEdit() {
-          const f = currentFrame();
-          if (!f) return;
-          f.rotation = edit.rotation;
-          f.flip = edit.flip;
-          f.brightness = edit.brightness;
-          f.contrast = edit.contrast;
-          applyFilter();
-          saveGroup();
-        }
-        function move(dir) {
-          if (!frames.length) return;
-          let n = current + dir;
-          if (n >= frames.length) n = 0;
-          if (n < 0) n = frames.length - 1;
-          show(n);
-        }
-        function play(dir) {
-          if (!frames.length) return;
-          if (timer !== null && direction === dir) {
-            stop();
-            return;
-          }
-          stop();
-          direction = dir;
-          $(dir === 1 ? "forwardBtn" : "backBtn").textContent = "Ⅱ Pause";
-          $(dir === 1 ? "forwardBtn" : "backBtn").classList.add("held");
-          timer = setInterval(() => move(direction), 1000 / speed());
-        }
+        frames.push({ id: uid(), name: file.name, src: r.src, rotation: 0, flip: false, brightness: 100, contrast: 100 });
+        added++;
+      } catch (e) { failed.push(file.name); }
+      ld.done(i + 1);
+      if (i % 2 === 1) await new Promise((r) => setTimeout(r, 0)); /* let the progress bar paint */
+    }
+  } finally {
+    ld.close();
+  }
+  /* if the group was still in name order (not manually rearranged), keep the whole group in order */
+  if (wasSorted) {
+    frames.sort(byName);
+    if (curId) { const i = frames.findIndex((f) => f.id === curId); if (i >= 0) current = i; }
+  }
+  render();
+  await saveGroup();
+  $("status").textContent = `${frames.length} frames in this group` + (wasSorted ? " · ordered by filename" : "");
+  const skipped = all.length - files.length;
+  if (added) toast(`Added ${added} image${added === 1 ? "" : "s"}` + (ld.cancelled ? " (stopped early)" : ""), "success");
+  if (failed.length || skipped) toast(`${failed.length + skipped} file${failed.length + skipped === 1 ? "" : "s"} skipped (not a readable image).`, "warn", { ms: 5000 });
+  if (added) tab("framesSection");
+}
+function readData(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+}
+function currentFrame() { return frames[current]; }
+function updateEdit() {
+  const f = currentFrame();
+  if (!f) return;
+  f.rotation = edit.rotation;
+  f.flip = edit.flip;
+  f.brightness = edit.brightness;
+  f.contrast = edit.contrast;
+  applyFilter();
+  saveGroup();
+}
+function move(dir) {
+  if (!frames.length) return;
+  let n = current + dir;
+  if (n >= frames.length) n = 0;
+  if (n < 0) n = frames.length - 1;
+  show(n);
+}
+function play(dir) {
+  if (!frames.length) return;
+  if (timer !== null && direction === dir) { stop(); return; }
+  stop();
+  direction = dir;
+  $(dir === 1 ? "forwardBtn" : "backBtn").textContent = "Ⅱ Pause";
+  $(dir === 1 ? "forwardBtn" : "backBtn").classList.add("held");
+  timer = setInterval(() => move(direction), 1000 / speed());
+}
 
-        /* ---------- top navbar: Actions dropdown + expandable preview ---------- */
-        function setActions(on) {
-          $("actionsPanel").hidden = !on;
-          $("actionsToggle").setAttribute("aria-expanded", String(on));
-          $("actCaret").textContent = on ? "▴" : "▾";
-        }
-        function setExpanded(on) {
-          document.body.classList.toggle("expanded", on);
-          $("expandBtn").setAttribute("aria-pressed", String(on));
-          $("expIco").textContent = on ? "⤡" : "⤢";
-          if (on) setActions(false);
-          window.scrollTo({ top: 0, behavior: "auto" });
-        }
-        $("actionsToggle").onclick = (e) => {
-          e.stopPropagation();
-          setActions($("actionsPanel").hidden);
-        };
-        $("actionsPanel").addEventListener("click", (e) => {
-          if (e.target.closest("button, label.upload-label"))
-            setTimeout(() => setActions(false), 0);
-        });
-        document.addEventListener("click", (e) => {
-          if (
-            !$("actionsPanel").hidden &&
-            !e.target.closest("#actionsPanel, #actionsToggle")
-          )
-            setActions(false);
-        });
-        $("expandBtn").onclick = () => {
-          if (!document.body.classList.contains("expanded"))
-            tab("stageSection");
-          setExpanded(!document.body.classList.contains("expanded"));
-        };
-        $("collapseBtn").onclick = () => setExpanded(false);
-        document.addEventListener("keydown", (e) => {
-          if (e.key !== "Escape" || !$("askOverlay").hidden) return;
-          if (!$("actionsPanel").hidden) setActions(false);
-          else if (document.body.classList.contains("expanded"))
-            setExpanded(false);
-        });
-        $("seeAllBtn").onclick = () => tab("framesSection");
-        $("newGroupBtn").onclick = createGroup;
-        $("addImagesBtn").onclick = () => $("imageFiles").click();
-        $("addFolderBtn").onclick = () => $("imageFolder").click();
-        $("imageFolder").onchange = (e) => addFiles(e.target.files);
-        $("seeAllAddBtn").onclick = () => $("imageFiles").click();
-        $("imageFiles").onchange = (e) => addFiles(e.target.files);
-        $("addVideoBtn").onclick = () => $("videoFile").click();
-        $("videoFile").onchange = (e) => {
-          addVideo(e.target.files[0]);
-          e.target.value = "";
-        };
-        $("forwardBtn").onclick = () => play(1);
-        $("backBtn").onclick = () => play(-1);
-        $("firstBtn").onclick = () => {
-          stop();
-          show(0);
-        };
-        $("lastBtn").onclick = () => {
-          stop();
-          show(frames.length - 1);
-        };
-        $("prevBtn").onclick = () => {
-          stop();
-          show(current - 1);
-        };
-        $("nextBtn").onclick = () => {
-          stop();
-          show(current + 1);
-        };
-        $("scrubber").oninput = (e) => {
-          stop();
-          show(+e.target.value);
-        };
-        $("fps").onchange = () => {
-          const was = timer !== null,
-            dir = direction,
-            n = speed(),
-            g = curGroup();
-          if (g && g.type === "video" && g.fps && g.fps !== n) {
-            stop();
-            resplitVideo(n);
-            return;
-          }
-          if (was) {
-            stop();
-            play(dir);
-          }
-        };
-        $("applyNameBtn").onclick = () => {
-          const f = currentFrame();
-          if (!f) return;
-          f.name = $("frameName").value.trim() || `Frame ${current + 1}`;
-          renderFrames();
-          saveGroup();
-        };
-        $("rotateBtn").onclick = () => {
-          edit.rotation = (edit.rotation + 90) % 360;
-          updateEdit();
-        };
-        $("flipBtn").onclick = () => {
-          edit.flip = !edit.flip;
-          updateEdit();
-        };
-        $("brightness").oninput = (e) => {
-          edit.brightness = +e.target.value;
-          updateEdit();
-        };
-        $("contrast").oninput = (e) => {
-          edit.contrast = +e.target.value;
-          updateEdit();
-        };
-        $("resetEditBtn").onclick = () => {
-          resetEdit();
-          updateEdit();
-        };
-        $("duplicateBtn").onclick = () => {
-          commitDrawing();
-          const f = currentFrame();
-          if (!f) return;
-          frames.splice(current + 1, 0, {
-            ...f,
-            id: uid(),
-            name: (f.name || "Frame") + " copy",
-          });
-          current++;
-          render();
-          saveGroup();
-        };
-        $("deleteFrameBtn").onclick = async () => {
-          if (
-            !currentFrame() ||
-            !(await ask({
-              title: "Delete this frame?",
-              message: "The frame and its drawing will be removed.",
-              ok: "Delete",
-              danger: true,
-            }))
-          )
-            return;
-          clearTimeout(saveTimer);
-          dirty = false;
-          frames.splice(current, 1);
-          current = Math.max(0, current - 1);
-          resetEdit();
-          render();
-          saveGroup();
-        };
-        $("replaceImage").onchange = async (e) => {
-          const file = e.target.files[0];
-          if (file && currentFrame()) {
-            currentFrame().src = await readData(file);
-            currentFrame().name = file.name;
-            dirty = false;
-            resetEdit();
-            render();
-            saveGroup();
-          }
-          e.target.value = "";
-        };
-        $("sortBtn").onclick = () => {
-          commitDrawing();
-          stop();
-          frames.sort(byName);
-          current = 0;
-          render();
-          saveGroup();
-        };
-        $("renameGroupBtn").onclick = async () => {
-          const g = groups.find((x) => x.id === activeId);
-          if (!g) return;
-          const r = await ask({
-            title: "Rename group",
-            input: g.name,
-            ok: "Rename",
-          });
-          if (r) {
-            g.name = r.value;
-            g.updated = Date.now();
-            $("projectName").textContent =
-              `Current project: ${g.name} · ${LABEL[g.type] || "Image"} group`;
-            await saveGroup();
-            renderGroups();
-          }
-        };
-        $("deleteGroupBtn").onclick = async () => {
-          const g = groups.find((x) => x.id === activeId);
-          if (
-            !g ||
-            !(await ask({
-              title: "Delete group?",
-              message: `“${g.name}” and all its frames will be permanently removed.`,
-              ok: "Delete",
-              danger: true,
-            }))
-          )
-            return;
-          clearTimeout(saveTimer);
-          vdel(g.id);
-          dirty = false;
-          await deleteStoredGroup(activeId);
-          groups = groups.filter((x) => x.id !== activeId);
-          activeId = null;
-          frames = [];
-          current = 0;
-          $("projectName").textContent = "No project selected";
-          setGroupMode();
-          renderGroups();
-          render();
-          $("status").textContent = "Group deleted";
-          tab("collectionSection");
-        };
-        $("exportBtn").onclick = () => {
-          commitDrawing();
-          const g = groups.find((x) => x.id === activeId);
-          if (!g) return;
-          const blob = new Blob([JSON.stringify(g)], {
-            type: "application/json",
-          });
-          const url = URL.createObjectURL(blob),
-            a = document.createElement("a");
-          a.href = url;
-          a.download =
-            (g.name.replace(/[^a-z0-9_-]/gi, "_") || "animation") + ".json";
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        };
-        const EXPORT_FORMATS = [
-          {
-            id: "mp4",
-            label: "MP4 · H.264 (works everywhere)",
-            ext: "mp4",
-            types: [
-              "video/mp4;codecs=avc1.640028",
-              "video/mp4;codecs=avc1.42E01E",
-              "video/mp4;codecs=avc1",
-              "video/mp4",
-            ],
-          },
-          {
-            id: "webm9",
-            label: "WebM · VP9 (high quality, small)",
-            ext: "webm",
-            types: ["video/webm;codecs=vp9", "video/webm;codecs=vp09"],
-          },
-          {
-            id: "webm8",
-            label: "WebM · VP8 (most compatible WebM)",
-            ext: "webm",
-            types: ["video/webm;codecs=vp8", "video/webm"],
-          },
-          {
-            id: "av1",
-            label: "WebM · AV1 (smallest files)",
-            ext: "webm",
-            types: ["video/webm;codecs=av01", "video/webm;codecs=av1"],
-          },
-        ];
-        const EXPORT_QUALITY = [
-          {
-            id: "draft",
-            label: "Draft · up to 720p · 2 Mbps",
-            bps: 2e6,
-            max: 1280,
-          },
-          {
-            id: "standard",
-            label: "Standard · up to 1080p · 6 Mbps",
-            bps: 6e6,
-            max: 1920,
-          },
-          {
-            id: "high",
-            label: "High · up to 1080p · 12 Mbps",
-            bps: 12e6,
-            max: 1920,
-          },
-          {
-            id: "ultra",
-            label: "Ultra · up to 1440p · 25 Mbps",
-            bps: 25e6,
-            max: 2560,
-          },
-        ];
-        function exportDialog() {
-          return new Promise((res) => {
-            const fmts = EXPORT_FORMATS.map((f) => ({
-              ...f,
-              mime: f.types.find((t) => MediaRecorder.isTypeSupported(t)),
-            }));
-            const first = fmts.find((f) => f.mime);
-            if (!first) {
-              toast(
-                "This browser can't record video. Try the latest Chrome, Edge or Safari.",
-                "error",
-              );
-              res(null);
-              return;
-            }
-            const ov = $("askOverlay");
-            ov.innerHTML = "";
-            const card = document.createElement("div");
-            card.className = "ask-card";
-            const h = document.createElement("h3");
-            h.textContent = "Export video";
-            const p = document.createElement("p");
-            p.textContent =
-              "Choose a format and quality. Frame rate follows your Speed (FPS) setting.";
-            card.append(h, p);
-            const mk = (label, items, sel) => {
-              const row = document.createElement("label"),
-                s = document.createElement("select");
-              row.className = "fmt-row";
-              row.append(label);
-              items.forEach((it) => {
-                const o = document.createElement("option");
-                o.value = it.id;
-                o.textContent =
-                  it.label +
-                  (it.mime === undefined || it.mime
-                    ? ""
-                    : " — not supported here");
-                o.disabled = it.mime === undefined ? false : !it.mime;
-                s.append(o);
-              });
-              s.value = sel;
-              row.append(s);
-              card.append(row);
-              return s;
-            };
-            const fs = mk("Format", fmts, first.id),
-              qs = mk("Quality", EXPORT_QUALITY, "high");
-            if (!fmts[0].mime) {
-              const n = document.createElement("div");
-              n.className = "note";
-              n.textContent =
-                "MP4 recording isn't available in this browser. Export WebM, then convert it with HandBrake, VLC or ffmpeg.";
-              card.append(n);
-            }
-            const act = document.createElement("div");
-            act.className = "ask-actions";
-            const no = document.createElement("button"),
-              yes = document.createElement("button");
-            no.textContent = "Cancel";
-            yes.textContent = "Export";
-            yes.className = "primary";
-            const done = (v) => {
-              ov.hidden = true;
-              ov.innerHTML = "";
-              document.removeEventListener("keydown", key, true);
-              res(v);
-            };
-            const key = (e) => {
-              if (e.key === "Escape") done(null);
-            };
-            no.onclick = () => done(null);
-            yes.onclick = () => {
-              const f = fmts.find((x) => x.id === fs.value),
-                q = EXPORT_QUALITY.find((x) => x.id === qs.value);
-              done({ mime: f.mime, ext: f.ext, bps: q.bps, max: q.max });
-            };
-            act.append(no, yes);
-            card.append(act);
-            ov.append(card);
-            ov.hidden = false;
-            document.addEventListener("keydown", key, true);
-          });
-        }
-        async function exportAnimation() {
-          commitDrawing();
-          const g = groups.find((x) => x.id === activeId);
-          if (!g || !frames.length) return;
-          if (
-            !window.MediaRecorder ||
-            !HTMLCanvasElement.prototype.captureStream
-          ) {
-            toast(
-              "Video export is not supported in this browser. Try the latest Chrome or Edge.",
-              "error",
-            );
-            return;
-          }
-          stop();
-          const opt = await exportDialog();
-          if (!opt) return;
-          const mime = opt.mime;
-          const btn = $("exportVideoBtn"),
-            oldHtml = btn.innerHTML;
-          btn.disabled = true;
-          btn.textContent = "Preparing…";
-          try {
-            const ld = (u) => (u ? loadImg(u) : Promise.resolve(null));
-            const loaded = await Promise.all(
-              frames.map(async (f) => ({
-                frame: f,
-                image: await ld(f.src),
-                draw: await ld(f.draw),
-              })),
-            );
-            let width = g.w || 960,
-              height = g.h || 720;
-            const mode = $("exportLayers").value;
-            // Keep exports practical on phones while preserving the original aspect ratio.
-            const limit = opt.max,
-              scale = Math.min(1, limit / Math.max(width, height));
-            width = Math.max(1, Math.round(width * scale));
-            height = Math.max(1, Math.round(height * scale));
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            const fps = speed(),
-              stream = canvas.captureStream(fps);
-            const chunks = [];
-            const recorder = new MediaRecorder(stream, {
-              mimeType: mime,
-              videoBitsPerSecond: opt.bps,
-            });
-            const finished = new Promise((resolve, reject) => {
-              recorder.ondataavailable = (e) => {
-                if (e.data && e.data.size) chunks.push(e.data);
-              };
-              recorder.onerror = () =>
-                reject(
-                  new Error("The browser could not record the animation."),
-                );
-              recorder.onstop = () => resolve();
-            });
-            recorder.start();
-            for (let i = 0; i < loaded.length; i++) {
-              const { frame, image, draw } = loaded[i],
-                rotation = (((frame.rotation || 0) % 360) + 360) % 360;
-              const useBase =
-                !!image &&
-                (mode === "base" || mode === "both" || mode === "shown");
-              ctx.fillStyle = "#fff";
-              ctx.fillRect(0, 0, width, height);
-              if (useBase) ctx.clearRect(0, 0, width, height);
-              if (useBase) {
-                ctx.save();
-                ctx.translate(width / 2, height / 2);
-                ctx.rotate((rotation * Math.PI) / 180);
-                ctx.scale(frame.flip ? -1 : 1, 1);
-                ctx.filter = `brightness(${frame.brightness ?? 100}%) contrast(${frame.contrast ?? 100}%)`;
-                const rotated = rotation === 90 || rotation === 270;
-                const iw = rotated ? image.naturalHeight : image.naturalWidth;
-                const ih = rotated ? image.naturalWidth : image.naturalHeight;
-                const fit = Math.min(width / iw, height / ih);
-                ctx.drawImage(
-                  image,
-                  (-image.naturalWidth * fit) / 2,
-                  (-image.naturalHeight * fit) / 2,
-                  image.naturalWidth * fit,
-                  image.naturalHeight * fit,
-                );
-                ctx.restore();
-              }
-              if (
-                (mode === "both" ||
-                  mode === "draw" ||
-                  (mode === "shown" && g.type === "drawing")) &&
-                draw
-              ) {
-                ctx.filter = "none";
-                ctx.drawImage(draw, 0, 0, width, height);
-              }
-              btn.textContent = `Recording ${i + 1}/${loaded.length}`;
-              await new Promise((r) => setTimeout(r, 1000 / fps));
-            }
-            await new Promise((r) => setTimeout(r, 120));
-            recorder.stop();
-            await finished;
-            stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(chunks, { type: mime });
-            const url = URL.createObjectURL(blob),
-              a = document.createElement("a");
-            a.href = url;
-            a.download =
-              (g.name.replace(/[^a-z0-9_-]/gi, "_") || "animation") +
-              "." +
-              opt.ext;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 30000);
-            $("status").textContent =
-              `Animation exported · ${loaded.length} frames · ${fps} FPS · ${opt.ext.toUpperCase()}`;
-            toast("Animation exported", "success");
-          } catch (err) {
-            toast("Could not export animation: " + err.message, "error");
-          } finally {
-            btn.disabled = false;
-            btn.innerHTML = oldHtml;
-            updateButtons();
-          }
-        }
-        $("exportVideoBtn").onclick = exportAnimation;
-        $("importProject").onchange = async (e) => {
-          try {
-            const f = e.target.files[0];
-            if (!f) return;
-            const g = JSON.parse(await f.text());
-            if (!g.name || !Array.isArray(g.frames))
-              throw Error("Invalid project file");
-            g.id = uid();
-            g.type = g.type || "images";
-            g.updated = Date.now();
-            groups.push(g);
-            if (!(await putGroup(g))) {
-              groups = groups.filter((x) => x.id !== g.id);
-              return;
-            }
-            await switchGroup(g.id);
-            tab("stageSection");
-          } catch (err) {
-            toast("Could not import this group: " + err.message, "error");
-          }
-          e.target.value = "";
-        };
-        document.addEventListener("keydown", (e) => {
-          if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName))
-            return;
-          if (e.key === "ArrowLeft") {
-            e.preventDefault();
-            stop();
-            show(current - 1);
-          }
-          if (e.key === "ArrowRight") {
-            e.preventDefault();
-            stop();
-            show(current + 1);
-          }
-          if (e.code === "Space" && !e.repeat && frames.length) {
-            e.preventDefault();
-            play(1);
-          }
-        });
-        document.addEventListener("keyup", (e) => {
-          if (e.code === "Space" && timer !== null) stop();
-        });
-        window.addEventListener("blur", stop);
-        document.addEventListener("visibilitychange", () => {
-          if (document.hidden) stop();
-        });
-        document.addEventListener("visibilitychange", () => {
-          if (document.hidden) {
-            commitDrawing();
-            flushSave();
-          }
-        });
-        window.addEventListener("pagehide", () => {
-          commitDrawing();
-          flushSave();
-        });
-        (async () => {
-          try {
-            groups = await loadGroups();
-            if (navigator.storage && navigator.storage.persist)
-              navigator.storage.persist().catch(() => {});
-            await migrateLegacy();
-            renderGroups();
-            if (groups.length) await switchGroup(groups[0].id);
-            else render();
-            speed();
-            $("status").textContent = useLS
-              ? "Ready · IndexedDB unavailable, using local storage fallback"
-              : "Ready · Projects save to this device using IndexedDB";
-          } catch (e) {
-            $("status").textContent =
-              e.message || "Storage could not be opened.";
-            toast(
-              (e.message || "Storage could not be opened.") +
-                " Open the page in your regular browser and allow site data.",
-              "error",
-              { ms: 9000 },
-            );
-          }
-        })();
-      })();
-    </script>
-  </body>
+/* ---------- top navbar: Actions dropdown + expandable preview ---------- */
+function setActions(on) {
+  $("actionsPanel").hidden = !on;
+  $("actionsToggle").setAttribute("aria-expanded", String(on));
+  $("actCaret").textContent = on ? "▴" : "▾";
+}
+function setExpanded(on) {
+  document.body.classList.toggle("expanded", on);
+  $("expandBtn").setAttribute("aria-pressed", String(on));
+  $("expIco").textContent = on ? "⤡" : "⤢";
+  if (on) setActions(false);
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
+$("actionsToggle").onclick = (e) => { e.stopPropagation(); setActions($("actionsPanel").hidden); };
+$("actionsPanel").addEventListener("click", (e) => {
+  if (e.target.closest("button, label.upload-label")) setTimeout(() => setActions(false), 0);
+});
+document.addEventListener("click", (e) => {
+  if (!$("actionsPanel").hidden && !e.target.closest("#actionsPanel, #actionsToggle")) setActions(false);
+});
+$("expandBtn").onclick = () => {
+  if (!document.body.classList.contains("expanded")) tab("stageSection");
+  setExpanded(!document.body.classList.contains("expanded"));
+};
+$("collapseBtn").onclick = () => setExpanded(false);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !$("askOverlay").hidden) return;
+  if (!$("actionsPanel").hidden) setActions(false);
+  else if (document.body.classList.contains("expanded")) setExpanded(false);
+});
+$("seeAllBtn").onclick = () => tab("framesSection");
+$("newGroupBtn").onclick = createGroup;
+$("addImagesBtn").onclick = () => $("imageFiles").click();
+$("addFolderBtn").onclick = () => $("imageFolder").click();
+$("imageFolder").onchange = (e) => addFiles(e.target.files);
+$("seeAllAddBtn").onclick = () => $("imageFiles").click();
+$("imageFiles").onchange = (e) => addFiles(e.target.files);
+$("addVideoBtn").onclick = () => $("videoFile").click();
+$("videoFile").onchange = (e) => { addVideo(e.target.files[0]); e.target.value = ""; };
+$("forwardBtn").onclick = () => play(1);
+$("backBtn").onclick = () => play(-1);
+$("firstBtn").onclick = () => { stop(); show(0); };
+$("lastBtn").onclick = () => { stop(); show(frames.length - 1); };
+$("prevBtn").onclick = () => { stop(); show(current - 1); };
+$("nextBtn").onclick = () => { stop(); show(current + 1); };
+$("scrubber").oninput = (e) => { stop(); show(+e.target.value); };
+$("fps").onchange = () => {
+  const was = timer !== null, dir = direction, n = speed(), g = curGroup();
+  if (g && g.type === "video" && g.fps && g.fps !== n) { stop(); resplitVideo(n); return; }
+  if (was) { stop(); play(dir); }
+};
+$("applyNameBtn").onclick = () => {
+  const f = currentFrame();
+  if (!f) return;
+  f.name = $("frameName").value.trim() || `Frame ${current + 1}`;
+  renderFrames();
+  saveGroup();
+};
+$("rotateBtn").onclick = () => { edit.rotation = (edit.rotation + 90) % 360; updateEdit(); };
+$("flipBtn").onclick = () => { edit.flip = !edit.flip; updateEdit(); };
+$("brightness").oninput = (e) => { edit.brightness = +e.target.value; updateEdit(); };
+$("contrast").oninput = (e) => { edit.contrast = +e.target.value; updateEdit(); };
+$("resetEditBtn").onclick = () => { resetEdit(); updateEdit(); };
+$("duplicateBtn").onclick = () => {
+  commitDrawing();
+  const f = currentFrame();
+  if (!f) return;
+  frames.splice(current + 1, 0, { ...f, id: uid(), name: (f.name || "Frame") + " copy" });
+  current++;
+  render();
+  saveGroup();
+};
+$("deleteFrameBtn").onclick = async () => {
+  if (!currentFrame() || !(await ask({ title: "Delete this frame?", message: "The frame and its drawing will be removed.", ok: "Delete", danger: true }))) return;
+  clearTimeout(saveTimer);
+  dirty = false;
+  frames.splice(current, 1);
+  current = Math.max(0, current - 1);
+  resetEdit();
+  render();
+  saveGroup();
+};
+$("replaceImage").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (file && currentFrame()) {
+    currentFrame().src = await readData(file);
+    currentFrame().name = file.name;
+    dirty = false;
+    resetEdit();
+    render();
+    saveGroup();
+  }
+  e.target.value = "";
+};
+$("sortBtn").onclick = () => {
+  commitDrawing();
+  stop();
+  frames.sort(byName);
+  current = 0;
+  render();
+  saveGroup();
+};
+$("renameGroupBtn").onclick = async () => {
+  const g = groups.find((x) => x.id === activeId);
+  if (!g) return;
+  const r = await ask({ title: "Rename group", input: g.name, ok: "Rename" });
+  if (r) {
+    g.name = r.value;
+    g.updated = Date.now();
+    $("projectName").textContent = `Current project: ${g.name} · ${LABEL[g.type] || "Image"} group`;
+    await saveGroup();
+    renderGroups();
+  }
+};
+$("deleteGroupBtn").onclick = async () => {
+  const g = groups.find((x) => x.id === activeId);
+  if (!g || !(await ask({ title: "Delete group?", message: `“${g.name}” and all its frames will be permanently removed.`, ok: "Delete", danger: true }))) return;
+  clearTimeout(saveTimer);
+  vdel(g.id);
+  dirty = false;
+  await deleteStoredGroup(activeId);
+  groups = groups.filter((x) => x.id !== activeId);
+  activeId = null;
+  frames = [];
+  current = 0;
+  $("projectName").textContent = "No project selected";
+  setGroupMode();
+  renderGroups();
+  render();
+  $("status").textContent = "Group deleted";
+  tab("collectionSection");
+};
+$("exportBtn").onclick = () => {
+  commitDrawing();
+  const g = groups.find((x) => x.id === activeId);
+  if (!g) return;
+  const blob = new Blob([JSON.stringify(g)], { type: "application/json" });
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url;
+  a.download = (g.name.replace(/[^a-z0-9_-]/gi, "_") || "animation") + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+const EXPORT_FORMATS = [
+  { id: "mp4", label: "MP4 · H.264 (works everywhere)", ext: "mp4", types: ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"] },
+  { id: "webm9", label: "WebM · VP9 (high quality, small)", ext: "webm", types: ["video/webm;codecs=vp9", "video/webm;codecs=vp09"] },
+  { id: "webm8", label: "WebM · VP8 (most compatible WebM)", ext: "webm", types: ["video/webm;codecs=vp8", "video/webm"] },
+  { id: "av1", label: "WebM · AV1 (smallest files)", ext: "webm", types: ["video/webm;codecs=av01", "video/webm;codecs=av1"] },
+];
+const EXPORT_QUALITY = [
+  { id: "draft", label: "Draft · up to 720p · 2 Mbps", bps: 2e6, max: 1280 },
+  { id: "standard", label: "Standard · up to 1080p · 6 Mbps", bps: 6e6, max: 1920 },
+  { id: "high", label: "High · up to 1080p · 12 Mbps", bps: 12e6, max: 1920 },
+  { id: "ultra", label: "Ultra · up to 1440p · 25 Mbps", bps: 25e6, max: 2560 },
+];
+function exportDialog() {
+  return new Promise((res) => {
+    const fmts = EXPORT_FORMATS.map((f) => ({ ...f, mime: f.types.find((t) => MediaRecorder.isTypeSupported(t)) }));
+    const first = fmts.find((f) => f.mime);
+    if (!first) { toast("This browser can't record video. Try the latest Chrome, Edge or Safari.", "error"); res(null); return; }
+    const ov = $("askOverlay");
+    ov.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "ask-card";
+    const h = document.createElement("h3");
+    h.textContent = "Export video";
+    const p = document.createElement("p");
+    p.textContent = "Choose a format and quality. Frame rate follows your Speed (FPS) setting.";
+    card.append(h, p);
+    const mk = (label, items, sel) => {
+      const row = document.createElement("label"), s = document.createElement("select");
+      row.className = "fmt-row";
+      row.append(label);
+      items.forEach((it) => { const o = document.createElement("option"); o.value = it.id; o.textContent = it.label + (it.mime === undefined || it.mime ? "" : " — not supported here"); o.disabled = it.mime === undefined ? false : !it.mime; s.append(o); });
+      s.value = sel;
+      row.append(s);
+      card.append(row);
+      return s;
+    };
+    const fs = mk("Format", fmts, first.id), qs = mk("Quality", EXPORT_QUALITY, "high");
+    if (!fmts[0].mime) {
+      const n = document.createElement("div");
+      n.className = "note";
+      n.textContent = "MP4 recording isn't available in this browser. Export WebM, then convert it with HandBrake, VLC or ffmpeg.";
+      card.append(n);
+    }
+    const act = document.createElement("div");
+    act.className = "ask-actions";
+    const no = document.createElement("button"), yes = document.createElement("button");
+    no.textContent = "Cancel";
+    yes.textContent = "Export";
+    yes.className = "primary";
+    const done = (v) => { ov.hidden = true; ov.innerHTML = ""; document.removeEventListener("keydown", key, true); res(v); };
+    const key = (e) => { if (e.key === "Escape") done(null); };
+    no.onclick = () => done(null);
+    yes.onclick = () => {
+      const f = fmts.find((x) => x.id === fs.value), q = EXPORT_QUALITY.find((x) => x.id === qs.value);
+      done({ mime: f.mime, ext: f.ext, bps: q.bps, max: q.max });
+    };
+    act.append(no, yes);
+    card.append(act);
+    ov.append(card);
+    ov.hidden = false;
+    document.addEventListener("keydown", key, true);
+  });
+}
+async function exportAnimation() {
+  commitDrawing();
+  const g = groups.find((x) => x.id === activeId);
+  if (!g || !frames.length) return;
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+    toast("Video export is not supported in this browser. Try the latest Chrome or Edge.", "error");
+    return;
+  }
+  stop();
+  const opt = await exportDialog();
+  if (!opt) return;
+  const mime = opt.mime;
+  const btn = $("exportVideoBtn"), oldHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Preparing…";
+  try {
+    const ld = (u) => (u ? loadImg(u) : Promise.resolve(null));
+    const loaded = await Promise.all(frames.map(async (f) => ({ frame: f, image: await ld(f.src), draw: await ld(f.draw) })));
+    let width = g.w || 960, height = g.h || 720;
+    const mode = $("exportLayers").value;
+    // Keep exports practical on phones while preserving the original aspect ratio.
+    const limit = opt.max, scale = Math.min(1, limit / Math.max(width, height));
+    width = Math.max(1, Math.round(width * scale));
+    height = Math.max(1, Math.round(height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    const fps = speed(), stream = canvas.captureStream(fps);
+    const chunks = [];
+    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: opt.bps });
+    const finished = new Promise((resolve, reject) => {
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onerror = () => reject(new Error("The browser could not record the animation."));
+      recorder.onstop = () => resolve();
+    });
+    recorder.start();
+    for (let i = 0; i < loaded.length; i++) {
+      const { frame, image, draw } = loaded[i], rotation = (((frame.rotation || 0) % 360) + 360) % 360;
+      const useBase = !!image && (mode === "base" || mode === "both" || mode === "shown");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, width, height);
+      if (useBase) ctx.clearRect(0, 0, width, height);
+      if (useBase) {
+        ctx.save();
+        ctx.translate(width / 2, height / 2);
+        ctx.rotate((rotation * Math.PI) / 180);
+        ctx.scale(frame.flip ? -1 : 1, 1);
+        ctx.filter = `brightness(${frame.brightness ?? 100}%) contrast(${frame.contrast ?? 100}%)`;
+        const rotated = rotation === 90 || rotation === 270;
+        const iw = rotated ? image.naturalHeight : image.naturalWidth;
+        const ih = rotated ? image.naturalWidth : image.naturalHeight;
+        const fit = Math.min(width / iw, height / ih);
+        ctx.drawImage(image, (-image.naturalWidth * fit) / 2, (-image.naturalHeight * fit) / 2, image.naturalWidth * fit, image.naturalHeight * fit);
+        ctx.restore();
+      }
+      if ((mode === "both" || mode === "draw" || (mode === "shown" && (g.type === "drawing" || g.drawOn))) && draw) {
+        ctx.filter = "none";
+        ctx.drawImage(draw, 0, 0, width, height);
+      }
+      btn.textContent = `Recording ${i + 1}/${loaded.length}`;
+      await new Promise((r) => setTimeout(r, 1000 / fps));
+    }
+    await new Promise((r) => setTimeout(r, 120));
+    recorder.stop();
+    await finished;
+    stream.getTracks().forEach((t) => t.stop());
+    const blob = new Blob(chunks, { type: mime });
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url;
+    a.download = (g.name.replace(/[^a-z0-9_-]/gi, "_") || "animation") + "." + opt.ext;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    $("status").textContent = `Animation exported · ${loaded.length} frames · ${fps} FPS · ${opt.ext.toUpperCase()}`;
+    toast("Animation exported", "success");
+  } catch (err) {
+    toast("Could not export animation: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+    updateButtons();
+  }
+}
+$("exportVideoBtn").onclick = exportAnimation;
+$("importProject").onchange = async (e) => {
+  try {
+    const f = e.target.files[0];
+    if (!f) return;
+    const g = JSON.parse(await f.text());
+    if (!g.name || !Array.isArray(g.frames)) throw Error("Invalid project file");
+    g.id = uid();
+    g.type = g.type || "images";
+    g.updated = Date.now();
+    groups.push(g);
+    if (!(await putGroup(g))) { groups = groups.filter((x) => x.id !== g.id); return; }
+    await switchGroup(g.id);
+    tab("stageSection");
+  } catch (err) {
+    toast("Could not import this group: " + err.message, "error");
+  }
+  e.target.value = "";
+};
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); stop(); show(current - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); stop(); show(current + 1); }
+  if (e.code === "Space" && !e.repeat && frames.length) { e.preventDefault(); play(1); }
+});
+document.addEventListener("keyup", (e) => { if (e.code === "Space" && timer !== null) stop(); });
+window.addEventListener("blur", stop);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { commitDrawing(); flushSave(); } });
+window.addEventListener("pagehide", () => { commitDrawing(); flushSave(); });
+(async () => {
+  try {
+    groups = await loadGroups();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    await migrateLegacy();
+    renderGroups();
+    if (groups.length) await switchGroup(groups[0].id);
+    else render();
+    speed();
+    $("status").textContent = useLS ? "Ready · IndexedDB unavailable, using local storage fallback" : "Ready · Projects save to this device using IndexedDB";
+  } catch (e) {
+    $("status").textContent = e.message || "Storage could not be opened.";
+    toast((e.message || "Storage could not be opened.") + " Open the page in your regular browser and allow site data.", "error", { ms: 9000 });
+  }
+})();
+})();
+</script>
+</body>
 </html>
